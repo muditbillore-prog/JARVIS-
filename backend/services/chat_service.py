@@ -1,22 +1,22 @@
-
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+import httpx
 from dotenv import load_dotenv
 from fastapi import HTTPException
-from openai import AsyncOpenAI, OpenAIError
 
 
 # Load environment variables from the backend folder.
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 load_dotenv(ENV_FILE)
 
-API_KEY = os.getenv("OPENAI_API_KEY")
-MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
-
-# Initialize OpenAI client.
-client = AsyncOpenAI(api_key=API_KEY) if API_KEY else None
+API_KEY = os.getenv("GEMINI_API_KEY")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+API_URL = (
+    "https://generativelanguage.googleapis.com/v1beta/models/"
+    f"{MODEL}:generateContent"
+)
 
 
 JARVIS_INSTRUCTIONS = """
@@ -33,7 +33,7 @@ Your communication style:
 
 
 async def generate_response(message: str) -> dict:
-    """Generate an AI response using OpenAI."""
+    """Generate an AI response using Google Gemini."""
 
     cleaned_message = message.strip()
 
@@ -43,47 +43,66 @@ async def generate_response(message: str) -> dict:
             detail="Message cannot be empty."
         )
 
-    if client is None:
+    if not API_KEY:
         raise HTTPException(
             status_code=503,
-            detail="OpenAI API key is not configured. Check the backend .env file."
+            detail="Gemini API key is not configured. Check the backend .env file."
         )
+
+    payload = {
+        "system_instruction": {"parts": [{"text": JARVIS_INSTRUCTIONS}]},
+        "contents": [{"role": "user", "parts": [{"text": cleaned_message}]}],
+        "generationConfig": {"maxOutputTokens": 1000},
+    }
+    headers = {
+        "x-goog-api-key": API_KEY,
+        "Content-Type": "application/json",
+    }
 
     try:
-        response = await client.responses.create(
-            model=MODEL,
-            instructions=JARVIS_INSTRUCTIONS,
-            input=cleaned_message,
-            max_output_tokens=500
-        )
-
-        reply = response.output_text.strip()
-
-        if not reply:
-            raise HTTPException(
-                status_code=502,
-                detail="The AI provider returned an empty response."
-            )
-
-        return {
-            "reply": reply,
-            "provider": "openai",
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }
-
-    except HTTPException:
-        raise
-
-    except OpenAIError as exc:
-        print("\n========== JARVIS OPENAI ERROR ==========")
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(API_URL, headers=headers, json=payload)
+    except httpx.HTTPError as exc:
+        print("\n========== JARVIS NETWORK ERROR ==========")
         print("Error type:", type(exc).__name__)
-        print("Status code:", getattr(exc, "status_code", "N/A"))
-        print("Error code:", getattr(exc, "code", "N/A"))
-        print("Error message:", str(exc))
-        print("Request ID:", getattr(exc, "request_id", "N/A"))
+        print("==========================================\n")
+        raise HTTPException(
+            status_code=502,
+            detail="Could not reach Gemini. Check your internet connection."
+        ) from exc
+
+    if response.status_code != 200:
+        print("\n========== JARVIS GEMINI ERROR ==========")
+        print("Status code:", response.status_code)
+        print("Response:", response.text[:500])
         print("=========================================\n")
+
+        if response.status_code == 429:
+            raise HTTPException(
+                status_code=429,
+                detail="Too many requests. Wait a minute and try again."
+            )
 
         raise HTTPException(
             status_code=502,
-            detail="OpenAI request failed. Check the backend terminal for diagnostic details."
-        ) from exc
+            detail="Gemini request failed. Check the backend terminal for details."
+        )
+
+    data = response.json()
+
+    try:
+        reply = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    except (KeyError, IndexError, TypeError):
+        reply = ""
+
+    if not reply:
+        raise HTTPException(
+            status_code=502,
+            detail="The AI provider returned an empty response."
+        )
+
+    return {
+        "reply": reply,
+        "provider": "gemini",
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
