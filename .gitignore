@@ -1,0 +1,29 @@
+
+# Environment secrets
+.env
+*.env
+!.env.example
+
+node_modules
+@"
+
+# Python environments
+venv/
+.venv/
+**/venv/
+**/.venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node.js
+node_modules/
+dist/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+"@ | Add-Content .gitignore
