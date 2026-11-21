@@ -85,3 +85,11 @@ def get_messages(conversation_id: str) -> list[dict]:
 def delete_conversation(conversation_id: str) -> None:
     with closing(get_connection()) as conn, conn:
         conn.execute("DELETE FROM conversations WHERE id = ?", (conversation_id,))
+
+
+def conversation_exists(conversation_id: str) -> bool:
+    with closing(get_connection()) as conn:
+        row = conn.execute(
+            "SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)
+        ).fetchone()
+    return row is not None

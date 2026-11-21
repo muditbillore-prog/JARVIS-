@@ -1,10 +1,11 @@
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+import database
 from services.chat_service import generate_response
 
 app = FastAPI(
@@ -12,6 +13,9 @@ app = FastAPI(
     description="Personal AI Assistant Backend",
     version="1.0.0"
 )
+
+# Create the database tables if they do not exist yet.
+database.init_db()
 
 
 class HistoryMessage(BaseModel):
@@ -28,8 +32,17 @@ class ChatRequest(BaseModel):
     history: list[HistoryMessage] = Field(
         default_factory=list,
         max_length=60,
-        description="Earlier messages of this conversation"
+        description="Earlier messages (used only when no conversation_id is sent)"
     )
+    conversation_id: str | None = Field(
+        default=None,
+        max_length=64,
+        description="If given, history is loaded from and saved to the database"
+    )
+
+
+class ConversationCreate(BaseModel):
+    title: str = Field(default="New conversation", min_length=1, max_length=100)
 
 
 app.add_middleware(
@@ -63,7 +76,45 @@ async def health_check():
     }
 
 
+@app.get("/api/conversations")
+async def get_conversations():
+    return database.list_conversations()
+
+
+@app.post("/api/conversations", status_code=201)
+async def new_conversation(request: ConversationCreate):
+    return database.create_conversation(request.title)
+
+
+@app.get("/api/conversations/{conversation_id}/messages")
+async def conversation_messages(conversation_id: str):
+    if not database.conversation_exists(conversation_id):
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    return database.get_messages(conversation_id)
+
+
+@app.delete("/api/conversations/{conversation_id}", status_code=204)
+async def remove_conversation(conversation_id: str):
+    if not database.conversation_exists(conversation_id):
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    database.delete_conversation(conversation_id)
+    return Response(status_code=204)
+
+
 @app.post("/api/chat")
 async def chat(request: ChatRequest):
-    history = [item.model_dump() for item in request.history]
-    return await generate_response(request.message, history)
+    # Old behaviour: no conversation_id, history comes from the request.
+    if request.conversation_id is None:
+        history = [item.model_dump() for item in request.history]
+        return await generate_response(request.message, history)
+
+    # New behaviour: history comes from the database and is saved there.
+    if not database.conversation_exists(request.conversation_id):
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+
+    history = database.get_messages(request.conversation_id)
+    result = await generate_response(request.message, history)
+
+    database.add_message(request.conversation_id, "user", request.message.strip())
+    database.add_message(request.conversation_id, "assistant", result["reply"])
+    return result
