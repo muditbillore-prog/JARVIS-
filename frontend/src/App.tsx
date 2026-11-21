@@ -205,6 +205,10 @@ function App() {
     }
 
     const conversationId = conversation.id
+    const history = conversation.messages.map(({ role, content }) => ({
+      role,
+      content,
+    }))
     const timestamp = new Date().toISOString()
 
     const userMessage: ChatMessage = {
@@ -233,7 +237,7 @@ function App() {
     setIsSending(true)
 
     try {
-      const response = await sendChatMessage(message)
+      const response = await sendChatMessage(message, history)
 
       const assistantMessage: ChatMessage = {
         role: 'assistant',

@@ -18,6 +18,9 @@ API_URL = (
     f"{MODEL}:generateContent"
 )
 
+# How many earlier messages are sent along with a new message.
+MAX_HISTORY_MESSAGES = 20
+
 
 JARVIS_INSTRUCTIONS = """
 You are JARVIS, a personal AI assistant.
@@ -32,7 +35,26 @@ Your communication style:
 """
 
 
-async def generate_response(message: str) -> dict:
+def build_contents(history: list[dict] | None, message: str) -> list[dict]:
+    """Turn earlier messages plus the new message into Gemini's format."""
+    contents = []
+
+    for item in (history or [])[-MAX_HISTORY_MESSAGES:]:
+        text = item["content"].strip()
+        if not text:
+            continue
+        role = "user" if item["role"] == "user" else "model"
+        contents.append({"role": role, "parts": [{"text": text}]})
+
+    # The conversation sent to Gemini must start with a user message.
+    while contents and contents[0]["role"] == "model":
+        contents.pop(0)
+
+    contents.append({"role": "user", "parts": [{"text": message}]})
+    return contents
+
+
+async def generate_response(message: str, history: list[dict] | None = None) -> dict:
     """Generate an AI response using Google Gemini."""
 
     cleaned_message = message.strip()
@@ -51,7 +73,7 @@ async def generate_response(message: str) -> dict:
 
     payload = {
         "system_instruction": {"parts": [{"text": JARVIS_INSTRUCTIONS}]},
-        "contents": [{"role": "user", "parts": [{"text": cleaned_message}]}],
+        "contents": build_contents(history, cleaned_message),
         "generationConfig": {"maxOutputTokens": 1000},
     }
     headers = {

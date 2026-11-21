@@ -1,23 +1,37 @@
-from pydantic import BaseModel, Field
-from services.chat_service import generate_response
+from datetime import datetime, timezone
+from typing import Literal
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from datetime import datetime, timezone
+from pydantic import BaseModel, Field
 
-# Initialize JARVIS backend
+from services.chat_service import generate_response
+
 app = FastAPI(
     title="JARVIS API",
     description="Personal AI Assistant Backend",
     version="1.0.0"
 )
+
+
+class HistoryMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=20000)
+
+
 class ChatRequest(BaseModel):
     message: str = Field(
         min_length=1,
         max_length=4000,
         description="Message sent by the user"
     )
+    history: list[HistoryMessage] = Field(
+        default_factory=list,
+        max_length=60,
+        description="Earlier messages of this conversation"
+    )
 
-# Allow communication with our React frontend
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -47,6 +61,9 @@ async def health_check():
         "backend": "FastAPI",
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
+
+
 @app.post("/api/chat")
 async def chat(request: ChatRequest):
-    return await generate_response(request.message)
+    history = [item.model_dump() for item in request.history]
+    return await generate_response(request.message, history)
