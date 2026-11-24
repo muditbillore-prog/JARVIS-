@@ -15,10 +15,32 @@ export interface ChatResponse {
   timestamp: string;
 }
 
-// An earlier message sent along for context
-export interface HistoryMessage {
+// A conversation as listed by the backend
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  created_at: string;
+}
+
+// A message as stored by the backend
+export interface StoredMessage {
   role: "user" | "assistant";
   content: string;
+  timestamp: string;
+}
+
+// Read the backend's error text if there is one
+async function errorMessage(
+  response: Response,
+  fallback: string
+): Promise<string> {
+  try {
+    const data = await response.json();
+    if (typeof data?.detail === "string") return data.detail;
+  } catch {
+    // The response had no readable JSON body.
+  }
+  return `${fallback}: ${response.status}`;
 }
 
 // Check backend connection
@@ -32,10 +54,56 @@ export async function checkBackendHealth(): Promise<HealthResponse> {
   return response.json() as Promise<HealthResponse>;
 }
 
-// Send a message (plus earlier messages) to JARVIS backend
+// List saved conversations (newest first)
+export async function listConversations(): Promise<ConversationSummary[]> {
+  const response = await fetch(`${API_BASE_URL}/api/conversations`);
+
+  if (!response.ok) {
+    throw new Error(await errorMessage(response, "Could not load conversations"));
+  }
+
+  return response.json() as Promise<ConversationSummary[]>;
+}
+
+// Create a conversation in the database
+export async function createConversationOnServer(
+  title: string
+): Promise<ConversationSummary> {
+  const response = await fetch(`${API_BASE_URL}/api/conversations`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ title }),
+  });
+
+  if (!response.ok) {
+    throw new Error(await errorMessage(response, "Could not create conversation"));
+  }
+
+  return response.json() as Promise<ConversationSummary>;
+}
+
+// Load all messages of one conversation
+export async function fetchMessages(
+  conversationId: string
+): Promise<StoredMessage[]> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/conversations/${conversationId}/messages`
+  );
+
+  if (!response.ok) {
+    throw new Error(await errorMessage(response, "Could not load messages"));
+  }
+
+  return response.json() as Promise<StoredMessage[]>;
+}
+
+// Send a message; the backend loads and saves the history itself
 export async function sendChatMessage(
   message: string,
-  history: HistoryMessage[] = []
+  conversationId: string
 ): Promise<ChatResponse> {
   const response = await fetch(`${API_BASE_URL}/api/chat`, {
     method: "POST",
@@ -43,11 +111,11 @@ export async function sendChatMessage(
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify({ message, history }),
+    body: JSON.stringify({ message, conversation_id: conversationId }),
   });
 
   if (!response.ok) {
-    throw new Error(`Chat request failed: ${response.status}`);
+    throw new Error(await errorMessage(response, "Chat request failed"));
   }
 
   return response.json() as Promise<ChatResponse>;

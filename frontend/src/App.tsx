@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import {
   Activity,
@@ -25,7 +24,13 @@ import {
   Send,
   PanelLeftClose,
 } from 'lucide-react'
-import { checkBackendHealth, sendChatMessage } from './services/api'
+import {
+  checkBackendHealth,
+  createConversationOnServer,
+  fetchMessages,
+  listConversations,
+  sendChatMessage,
+} from './services/api'
 import './App.css'
 
 type ChatMessage = {
@@ -38,8 +43,8 @@ type Conversation = {
   id: string
   title: string
   messages: ChatMessage[]
+  loaded: boolean
 }
-const STORAGE_KEY = 'jarvis_conversations_v1'
 
 const navigation = [
   { label: 'Command Centre', icon: LayoutDashboard },
@@ -84,35 +89,12 @@ const quickActions = [
   },
 ]
 
-function createConversation(): Conversation {
-  return {
-    id: crypto.randomUUID(),
-    title: 'New conversation',
-    messages: [],
-  }
-}
-
 function App() {
   const [activePage, setActivePage] = useState('Command Centre')
   const [prompt, setPrompt] = useState('')
   const [selectedAction, setSelectedAction] = useState('')
 
-  const [conversations, setConversations] = useState<Conversation[]>(() => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-
-    if (!saved) return []
-
-    const parsed: unknown = JSON.parse(saved)
-
-    if (!Array.isArray(parsed)) return []
-
-    return parsed as Conversation[]
-  } catch (error) {
-    console.error('Failed to load saved conversations:', error)
-    return []
-  }
-})
+  const [conversations, setConversations] = useState<Conversation[]>([])
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null)
 
   const [isSending, setIsSending] = useState(false)
@@ -142,17 +124,40 @@ function App() {
       isMounted = false
     }
   }, [])
+
+  // Load the saved conversation list from the backend database.
   useEffect(() => {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(conversations)
-    )
-  } catch (error) {
-    console.error('Failed to save conversations:', error)
-  }
-}, [conversations])
- 
+    let isMounted = true
+
+    listConversations()
+      .then((items) => {
+        if (!isMounted) return
+
+        setConversations((previous) => {
+          const known = new Set(previous.map((conversation) => conversation.id))
+
+          return [
+            ...previous,
+            ...items
+              .filter((item) => !known.has(item.id))
+              .map((item) => ({
+                id: item.id,
+                title: item.title,
+                messages: [],
+                loaded: false,
+              })),
+          ]
+        })
+      })
+      .catch((error) => {
+        console.error('Failed to load conversations:', error)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
   const handleNavigation = (label: string) => {
     setActivePage(label)
     setSelectedAction('')
@@ -172,21 +177,38 @@ function App() {
     }
   }
 
+  // A new chat starts empty and is saved when the first message is sent.
   const handleNewChat = () => {
-    const conversation = createConversation()
-
-    setConversations((previous) => [conversation, ...previous])
-    setActiveConversationId(conversation.id)
+    setActiveConversationId(null)
     setPrompt('')
     setChatError('')
     setActivePage('Ask JARVIS')
   }
 
-  const handleSelectConversation = (id: string) => {
+  const handleSelectConversation = async (id: string) => {
     setActiveConversationId(id)
     setChatError('')
     setPrompt('')
     setActivePage('Ask JARVIS')
+
+    const target = conversations.find((conversation) => conversation.id === id)
+    if (target?.loaded) return
+
+    try {
+      const stored = await fetchMessages(id)
+
+      setConversations((previous) =>
+        previous.map((item) =>
+          item.id === id ? { ...item, messages: stored, loaded: true } : item
+        )
+      )
+    } catch (error) {
+      setChatError(
+        error instanceof Error
+          ? error.message
+          : 'Could not load this conversation.'
+      )
+    }
   }
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -196,48 +218,44 @@ function App() {
 
     if (!message || isSending) return
 
-    let conversation = activeConversation
-
-    if (!conversation) {
-      conversation = createConversation()
-      setConversations((previous) => [conversation!, ...previous])
-      setActiveConversationId(conversation.id)
-    }
-
-    const conversationId = conversation.id
-    const history = conversation.messages.map(({ role, content }) => ({
-      role,
-      content,
-    }))
-    const timestamp = new Date().toISOString()
-
-    const userMessage: ChatMessage = {
-      role: 'user',
-      content: message,
-      timestamp,
-    }
-
-    setConversations((previous) =>
-      previous.map((item) =>
-        item.id === conversationId
-          ? {
-              ...item,
-              title:
-                item.messages.length === 0
-                  ? message.slice(0, 32) + (message.length > 32 ? '...' : '')
-                  : item.title,
-              messages: [...item.messages, userMessage],
-            }
-          : item
-      )
-    )
-
     setPrompt('')
     setChatError('')
     setIsSending(true)
 
     try {
-      const response = await sendChatMessage(message, history)
+      let conversationId = activeConversationId
+
+      // First message of a new chat: create it in the database first.
+      if (!conversationId) {
+        const title = message.slice(0, 32) + (message.length > 32 ? '...' : '')
+        const created = await createConversationOnServer(title)
+
+        conversationId = created.id
+
+        setConversations((previous) => [
+          { id: created.id, title: created.title, messages: [], loaded: true },
+          ...previous,
+        ])
+        setActiveConversationId(created.id)
+      }
+
+      const id = conversationId
+
+      const userMessage: ChatMessage = {
+        role: 'user',
+        content: message,
+        timestamp: new Date().toISOString(),
+      }
+
+      setConversations((previous) =>
+        previous.map((item) =>
+          item.id === id
+            ? { ...item, messages: [...item.messages, userMessage] }
+            : item
+        )
+      )
+
+      const response = await sendChatMessage(message, id)
 
       const assistantMessage: ChatMessage = {
         role: 'assistant',
@@ -247,7 +265,7 @@ function App() {
 
       setConversations((previous) =>
         previous.map((item) =>
-          item.id === conversationId
+          item.id === id
             ? { ...item, messages: [...item.messages, assistantMessage] }
             : item
         )
