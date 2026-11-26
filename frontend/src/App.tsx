@@ -32,6 +32,7 @@ import {
   sendChatMessage,
 } from './services/api'
 import './App.css'
+import FormattedText from "./FormattedText";
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -709,7 +710,7 @@ function App() {
                             </strong>
                             <span>{formatTime(message.timestamp)}</span>
                           </div>
-                          <p>{message.content}</p>
+                          <p><FormattedText text={message.content} /></p>
                         </div>
                       </div>
                     ))
