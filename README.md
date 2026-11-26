@@ -1,0 +1,109 @@
+# JARVIS
+
+A personal AI assistant with a web chat interface. It is built with React, FastAPI and Google Gemini, and conversations are saved in a local SQLite database.
+
+![JARVIS chat screenshot](docs/screenshot.png)
+
+> **Status: v1.** Chat with saved conversations works. Voice and automation are planned, not built yet.
+
+## Features
+
+- Chat with Gemini through a FastAPI backend, so the API key never reaches the browser
+- Conversation memory: the last 20 messages of a chat are sent along with each new message
+- Conversations are saved in SQLite and survive a page refresh
+- Understands English, Hindi and Hinglish, and replies in the language you use
+- Clear error messages for a missing key, no internet connection and rate limits
+- 12 automated tests; the AI is faked in the tests, so they need no API key or internet
+
+## Architecture
+
+```
+React + TypeScript (Vite)  --- HTTP / JSON --->  FastAPI backend
+      localhost:5173                              localhost:8000
+                                                    |
+                                                    |-- database.py              -> SQLite (data/jarvis.db)
+                                                    '-- services/chat_service.py -> Google Gemini API
+```
+
+```
+JARVIS/
+├── backend/
+│   ├── main.py                 # API routes
+│   ├── database.py             # SQLite storage for conversations and messages
+│   ├── services/
+│   │   └── chat_service.py     # Gemini request and error handling
+│   ├── tests/                  # pytest tests
+│   └── requirements.txt
+├── frontend/                   # React + TypeScript (Vite, Tailwind CSS)
+└── docs/                       # screenshots
+```
+
+## API
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | Check that the backend is running |
+| GET | `/api/conversations` | List saved conversations |
+| POST | `/api/conversations` | Create a conversation |
+| GET | `/api/conversations/{id}/messages` | Get the messages of a conversation |
+| DELETE | `/api/conversations/{id}` | Delete a conversation and its messages |
+| POST | `/api/chat` | Send a message and get the AI reply (saved if `conversation_id` is given) |
+
+## Getting started
+
+You need Python 3.12, Node.js and a free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+
+### Backend
+
+```powershell
+cd backend
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Create a file named `backend/.env` containing:
+
+```
+GEMINI_API_KEY=your_key_here
+```
+
+Then start the server:
+
+```powershell
+uvicorn main:app --reload
+```
+
+### Frontend
+
+In a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 in your browser.
+
+## Running the tests
+
+```powershell
+cd backend
+pip install pytest
+python -m pytest -v
+```
+
+## Privacy
+
+`backend/.env` and the database file are listed in `.gitignore`, so they are never committed. The free Gemini tier may use prompts to improve Google products, so avoid sending sensitive data.
+
+## Roadmap
+
+Planned, not built yet:
+
+- Read-only Git status tool
+- Voice input and output
+- Chat with your own documents
+- A review-and-approve helper for Git pushes (it will never push on its own)
+- File tools limited to folders you choose
