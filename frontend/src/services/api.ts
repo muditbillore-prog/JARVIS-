@@ -120,3 +120,17 @@ export async function sendChatMessage(
 
   return response.json() as Promise<ChatResponse>;
 }
+
+// Delete a conversation and all its messages from the database
+export async function deleteConversationOnServer(
+  conversationId: string
+): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/conversations/${conversationId}`,
+    { method: "DELETE" }
+  );
+
+  if (!response.ok) {
+    throw new Error(await errorMessage(response, "Could not delete conversation"));
+  }
+}

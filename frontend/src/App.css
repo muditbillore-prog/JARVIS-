@@ -1448,3 +1448,33 @@
     padding: 14px;
   }
 }
+
+.conversation-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.conversation-row .conversation-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.conversation-delete {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.conversation-delete:hover {
+  opacity: 1;
+  color: #f87171;
+}

@@ -23,10 +23,12 @@ import {
   Zap,
   Send,
   PanelLeftClose,
+  Trash2,
 } from 'lucide-react'
 import {
   checkBackendHealth,
   createConversationOnServer,
+  deleteConversationOnServer,
   fetchMessages,
   listConversations,
   sendChatMessage,
@@ -208,6 +210,27 @@ function App() {
         error instanceof Error
           ? error.message
           : 'Could not load this conversation.'
+      )
+    }
+  }
+    const handleDeleteConversation = async (id: string) => {
+    if (!window.confirm('Delete this conversation? This cannot be undone.')) return
+
+    try {
+      await deleteConversationOnServer(id)
+
+      setConversations((previous) => previous.filter((item) => item.id !== id))
+
+      // If the open chat was deleted, go back to an empty new chat.
+      if (activeConversationId === id) {
+        setActiveConversationId(null)
+        setPrompt('')
+      }
+    } catch (error) {
+      setChatError(
+        error instanceof Error
+          ? error.message
+          : 'Could not delete this conversation.'
       )
     }
   }
@@ -643,18 +666,27 @@ function App() {
                       Your conversations will appear here.
                     </div>
                   ) : (
-                    conversations.map((conversation) => (
-                      <button
-                        key={conversation.id}
-                        className={`conversation-item ${
-                          activeConversationId === conversation.id ? 'active' : ''
-                        }`}
-                        onClick={() => handleSelectConversation(conversation.id)}
-                      >
-                        <MessageSquare size={16} />
-                        <span>{conversation.title}</span>
-                      </button>
+                                        conversations.map((conversation) => (
+                      <div key={conversation.id} className="conversation-row">
+                        <button
+                          className={`conversation-item ${
+                            activeConversationId === conversation.id ? 'active' : ''
+                          }`}
+                          onClick={() => handleSelectConversation(conversation.id)}
+                        >
+                          <MessageSquare size={16} />
+                          <span>{conversation.title}</span>
+                        </button>
+                        <button
+                          className="conversation-delete"
+                          onClick={() => handleDeleteConversation(conversation.id)}
+                          aria-label={`Delete conversation ${conversation.title}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
                     ))
+                    
                   )}
                 </div>
               </aside>
