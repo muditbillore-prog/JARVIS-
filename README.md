@@ -13,8 +13,8 @@ A personal AI assistant with a web chat interface. It is built with React, FastA
 - Conversations are saved in SQLite and survive a page refresh
 - Understands English, Hindi and Hinglish, and replies in the language you use
 - Clear error messages for a missing key, no internet connection and rate limits
-- 12 automated tests; the AI is faked in the tests, so they need no API key or internet
-
+- Type `/git` in the chat to see the Git status of the JARVIS folder (read-only, answered locally without calling the AI)
+- 17 automated tests; the AI is faked in the tests, so they need no API key or internet
 ## Architecture
 
 ```
@@ -104,7 +104,7 @@ python -m pytest -v
 
 Planned, not built yet:
 
-- Read-only Git status tool
+
 - Voice input and output
 - Chat with your own documents
 - A review-and-approve helper for Git pushes (it will never push on its own)
