@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 import database
 from services.chat_service import generate_response
+from services.git_service import get_git_status
 
 app = FastAPI(
     title="JARVIS API",
@@ -99,21 +100,29 @@ async def remove_conversation(conversation_id: str):
         raise HTTPException(status_code=404, detail="Conversation not found.")
     database.delete_conversation(conversation_id)
     return Response(status_code=204)
-
+async def answer(message: str, history: list[dict]) -> dict:
+    """Handle the built-in /git command, otherwise ask the AI."""
+    if message.strip().lower() == "/git":
+        return {
+            "reply": get_git_status(),
+            "provider": "git",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    return await generate_response(message, history)
 
 @app.post("/api/chat")
 async def chat(request: ChatRequest):
     # Old behaviour: no conversation_id, history comes from the request.
     if request.conversation_id is None:
         history = [item.model_dump() for item in request.history]
-        return await generate_response(request.message, history)
+        return await answer(request.message, history)
 
     # New behaviour: history comes from the database and is saved there.
     if not database.conversation_exists(request.conversation_id):
         raise HTTPException(status_code=404, detail="Conversation not found.")
 
     history = database.get_messages(request.conversation_id)
-    result = await generate_response(request.message, history)
+    result = await answer(request.message, history)
 
     database.add_message(request.conversation_id, "user", request.message.strip())
     database.add_message(request.conversation_id, "assistant", result["reply"])

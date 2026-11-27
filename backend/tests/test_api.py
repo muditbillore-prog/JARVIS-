@@ -97,3 +97,18 @@ def test_delete_conversation(client):
 
     assert deleted.status_code == 204
     assert client.get(f"/api/conversations/{conversation_id}/messages").status_code == 404
+def test_git_command_skips_the_ai_and_is_saved(client, ai_calls, monkeypatch):
+    monkeypatch.setattr(main, "get_git_status", lambda: "fake git status")
+    conversation_id = client.post("/api/conversations", json={}).json()["id"]
+
+    response = client.post(
+        "/api/chat", json={"message": "/git", "conversation_id": conversation_id}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["reply"] == "fake git status"
+    assert ai_calls == []
+
+    messages = client.get(f"/api/conversations/{conversation_id}/messages").json()
+
+    assert [m["content"] for m in messages] == ["/git", "fake git status"]
