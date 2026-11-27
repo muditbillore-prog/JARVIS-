@@ -11,6 +11,7 @@ A personal AI assistant with a web chat interface. It is built with React, FastA
 - Chat with Gemini through a FastAPI backend, so the API key never reaches the browser
 - Conversation memory: the last 20 messages of a chat are sent along with each new message
 - Conversations are saved in SQLite and survive a page refresh
+- Delete any conversation with the trash icon next to it in the chat list
 - Understands English, Hindi and Hinglish, and replies in the language you use
 - Clear error messages for a missing key, no internet connection and rate limits
 - Type `/git` in the chat to see the Git status of the JARVIS folder (read-only, answered locally without calling the AI)
