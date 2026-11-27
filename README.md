@@ -85,6 +85,8 @@ npm run dev
 ```
 
 Open http://localhost:5173 in your browser.
+### One-click start (Windows)
+After the first-time setup above, double-click `start-jarvis.bat`. It starts the backend and the frontend in two windows and opens the app in your browser. Close both windows to stop JARVIS.
 
 ## Running the tests
 
