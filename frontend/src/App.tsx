@@ -222,6 +222,7 @@ function App() {
     setPrompt('')
     setChatError('')
     setIsSending(true)
+    setActivePage('Ask JARVIS')
 
     try {
       let conversationId = activeConversationId
