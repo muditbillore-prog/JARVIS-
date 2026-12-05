@@ -27,7 +27,7 @@ function getRecognitionConstructor(): RecognitionConstructor | undefined {
   return browser.SpeechRecognition ?? browser.webkitSpeechRecognition
 }
 
-export function useSpeechInput(onText: (text: string) => void) {
+export function useSpeechInput(onText: (text: string) => void, language = 'en-IN') {
   const [isListening, setIsListening] = useState(false)
   const [speechError, setSpeechError] = useState('')
   const recognitionRef = useRef<Recognition | null>(null)
@@ -48,7 +48,7 @@ export function useSpeechInput(onText: (text: string) => void) {
     }
 
     const recognition = new SpeechRecognition()
-    recognition.lang = 'en-IN'
+    recognition.lang = language
     recognition.continuous = false
     recognition.interimResults = false
 

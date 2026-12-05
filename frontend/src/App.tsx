@@ -36,6 +36,8 @@ import {
 import './App.css'
 import FormattedText from "./FormattedText";
 import { useSpeechInput } from './useSpeechInput'
+import { useSpeechOutput } from './useSpeechOutput'
+import VoiceControls from './VoiceControls'
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -108,8 +110,10 @@ function App() {
     'checking' | 'online' | 'offline'
   >('checking')
 
-    const { isListening, speechError, toggleListening } = useSpeechInput((text) =>
-    setPrompt((previous) => (previous ? `${previous} ${text}` : text))
+      const speech = useSpeechOutput()
+  const { isListening, speechError, toggleListening } = useSpeechInput(
+    (text) => setPrompt((previous) => (previous ? `${previous} ${text}` : text)),
+    speech.language
   )
 
   const activeConversation =
@@ -286,6 +290,7 @@ function App() {
       )
 
       const response = await sendChatMessage(message, id)
+            speech.speak(response.reply)
 
       const assistantMessage: ChatMessage = {
         role: 'assistant',
@@ -346,7 +351,10 @@ function App() {
                     <button
             type="button"
             className="composer-tool"
-            onClick={toggleListening}
+                        onClick={() => {
+              speech.stopSpeaking()
+              toggleListening()
+            }}
             aria-pressed={isListening}
           >
             <Mic size={17} />
@@ -363,6 +371,7 @@ function App() {
           <Send size={18} />
         </button>
             </div>
+                  <VoiceControls speech={speech} />
       {speechError && <p role="alert">{speechError}</p>}
     </form>
   )
