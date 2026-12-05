@@ -1,3 +1,4 @@
+import asyncio
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +21,9 @@ API_URL = (
 
 # How many earlier messages are sent along with a new message.
 MAX_HISTORY_MESSAGES = 20
+
+# Seconds to wait before each retry when Gemini is busy (status 503).
+RETRY_DELAYS = (2, 5)
 
 
 JARVIS_INSTRUCTIONS = """
@@ -54,6 +58,21 @@ def build_contents(history: list[dict] | None, message: str) -> list[dict]:
     return contents
 
 
+async def post_to_gemini(headers: dict, payload: dict) -> httpx.Response:
+    """Send the request, retrying a few times if Gemini is busy."""
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(API_URL, headers=headers, json=payload)
+
+        for delay in RETRY_DELAYS:
+            if response.status_code != 503:
+                break
+            print(f"Gemini is busy. Retrying in {delay} seconds...")
+            await asyncio.sleep(delay)
+            response = await client.post(API_URL, headers=headers, json=payload)
+
+    return response
+
+
 async def generate_response(message: str, history: list[dict] | None = None) -> dict:
     """Generate an AI response using Google Gemini."""
 
@@ -82,8 +101,7 @@ async def generate_response(message: str, history: list[dict] | None = None) -> 
     }
 
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(API_URL, headers=headers, json=payload)
+        response = await post_to_gemini(headers, payload)
     except httpx.HTTPError as exc:
         print("\n========== JARVIS NETWORK ERROR ==========")
         print("Error type:", type(exc).__name__)
@@ -103,6 +121,12 @@ async def generate_response(message: str, history: list[dict] | None = None) -> 
             raise HTTPException(
                 status_code=429,
                 detail="Too many requests. Wait a minute and try again."
+            )
+
+        if response.status_code == 503:
+            raise HTTPException(
+                status_code=503,
+                detail="Gemini is busy right now. Please try again in a minute."
             )
 
         raise HTTPException(
