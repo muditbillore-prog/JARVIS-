@@ -35,6 +35,7 @@ import {
 } from './services/api'
 import './App.css'
 import FormattedText from "./FormattedText";
+import { useSpeechInput } from './useSpeechInput'
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -106,6 +107,10 @@ function App() {
   const [backendStatus, setBackendStatus] = useState<
     'checking' | 'online' | 'offline'
   >('checking')
+
+    const { isListening, speechError, toggleListening } = useSpeechInput((text) =>
+    setPrompt((previous) => (previous ? `${previous} ${text}` : text))
+  )
 
   const activeConversation =
     conversations.find((conversation) => conversation.id === activeConversationId) ?? null
@@ -338,25 +343,27 @@ function App() {
             <span>Add context</span>
           </button>
 
-          <button
+                    <button
             type="button"
             className="composer-tool"
-            onClick={() => handleNavigation('Voice Assistant')}
+            onClick={toggleListening}
+            aria-pressed={isListening}
           >
             <Mic size={17} />
-            <span>Voice</span>
+            <span>{isListening ? 'Listening... click to stop' : 'Voice'}</span>
           </button>
         </div>
 
         <button
           type="submit"
           className="send-button"
-          disabled={!prompt.trim() || isSending}
+          disabled={!prompt.trim() || isSending || isListening}
           aria-label="Send message"
         >
           <Send size={18} />
         </button>
-      </div>
+            </div>
+      {speechError && <p role="alert">{speechError}</p>}
     </form>
   )
 
