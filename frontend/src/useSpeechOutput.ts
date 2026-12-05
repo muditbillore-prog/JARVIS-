@@ -14,14 +14,18 @@ function cleanForSpeech(text: string) {
 export function useSpeechOutput() {
   const [enabled, setEnabled] = useState(false)
   const [language, setLanguage] = useState<SpeechLanguage>('en-IN')
-  const [voiceName, setVoiceName] = useState('')
+  // The chosen voice is remembered separately for each language
+  const [voiceNames, setVoiceNames] = useState<Record<SpeechLanguage, string>>({
+    'en-IN': '',
+    'hi-IN': '',
+  })
   const [allVoices, setAllVoices] = useState<SpeechSynthesisVoice[]>([])
 
   // The latest settings, even if they change while waiting for a reply
-  const settings = useRef({ enabled, language, voiceName })
+  const settings = useRef({ enabled, voiceNames })
   useEffect(() => {
-    settings.current = { enabled, language, voiceName }
-  }, [enabled, language, voiceName])
+    settings.current = { enabled, voiceNames }
+  }, [enabled, voiceNames])
 
   // Browsers often load the voice list a moment after the page opens
   useEffect(() => {
@@ -38,6 +42,7 @@ export function useSpeechOutput() {
     }
   }, [])
 
+  const voiceName = voiceNames[language]
   const voices = allVoices.filter((voice) => voice.lang === language)
 
   const stopSpeaking = () => window.speechSynthesis?.cancel()
@@ -48,10 +53,13 @@ export function useSpeechOutput() {
     if (!synth || !current.enabled) return
 
     const utterance = new SpeechSynthesisUtterance(cleanForSpeech(text))
-    const matching = synth.getVoices().filter((voice) => voice.lang === current.language)
-    const voice = matching.find((item) => item.name === current.voiceName) ?? matching[0]
+    // Hindi (Devanagari) text gets a Hindi voice, everything else an English one
+    const replyLanguage: SpeechLanguage = /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN'
+    const chosen = current.voiceNames[replyLanguage]
+    const matching = synth.getVoices().filter((voice) => voice.lang === replyLanguage)
+    const voice = matching.find((item) => item.name === chosen) ?? matching[0]
 
-    utterance.lang = current.language
+    utterance.lang = replyLanguage
     if (voice) utterance.voice = voice
 
     synth.cancel()
@@ -66,7 +74,10 @@ export function useSpeechOutput() {
   const changeLanguage = (next: SpeechLanguage) => {
     stopSpeaking()
     setLanguage(next)
-    setVoiceName('')
+  }
+
+  const setVoiceName = (name: string) => {
+    setVoiceNames({ ...voiceNames, [language]: name })
   }
 
   return {
