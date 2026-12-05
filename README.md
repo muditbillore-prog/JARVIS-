@@ -63,11 +63,13 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Create a file named `backend/.env` containing:
+Copy the example settings file (you are already in the `backend` folder):
 
+```powershell
+Copy-Item .env.example .env
 ```
-GEMINI_API_KEY=your_key_here
-```
+
+Then open `backend/.env` and replace `your_api_key_here` with your own Gemini key.
 
 Then start the server:
 
@@ -110,3 +112,7 @@ Planned, not built yet:
 - Chat with your own documents
 - A review-and-approve helper for Git pushes (it will never push on its own)
 - File tools limited to folders you choose
+
+## License
+
+Released under the [MIT License](LICENSE).
