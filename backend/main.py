@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 import database
 from services.chat_service import generate_response
 from services.git_service import get_git_status
+from services.actions import ALLOWED_SITES, clean_name, open_site
 
 app = FastAPI(
     title="JARVIS API",
@@ -167,6 +168,8 @@ async def answer(message: str, history: list[dict]) -> dict:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
+    if command == "/open" or (command == "open" and clean_name(argument) in ALLOWED_SITES):
+        return local_reply(open_site(argument), "action")
     if command in ("/remember", "/memories", "/forget"):
         return handle_memory_command(command, argument)
 
