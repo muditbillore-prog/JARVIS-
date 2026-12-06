@@ -100,15 +100,77 @@ async def remove_conversation(conversation_id: str):
         raise HTTPException(status_code=404, detail="Conversation not found.")
     database.delete_conversation(conversation_id)
     return Response(status_code=204)
+MAX_MEMORIES = 50
+MAX_MEMORY_LENGTH = 200
+
+
+def local_reply(text: str, provider: str) -> dict:
+    return {
+        "reply": text,
+        "provider": provider,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def handle_memory_command(command: str, argument: str) -> dict:
+    """Handle /remember, /memories and /forget. These never call the AI."""
+    if command == "/memories":
+        memories = database.list_memories()
+        if not memories:
+            return local_reply(
+                "I have nothing saved yet. Use /remember followed by a fact.", "memory"
+            )
+        lines = [f"{item['id']}. {item['content']}" for item in memories]
+        return local_reply(
+            "Saved memories:\n" + "\n".join(lines)
+            + "\n\nUse /forget and a number to delete one.",
+            "memory",
+        )
+
+    if command == "/remember":
+        if not argument:
+            return local_reply(
+                "Tell me what to remember, for example: /remember my name is Mudit",
+                "memory",
+            )
+        if len(argument) > MAX_MEMORY_LENGTH:
+            return local_reply(
+                f"That is too long. Keep it under {MAX_MEMORY_LENGTH} characters.",
+                "memory",
+            )
+        if len(database.list_memories()) >= MAX_MEMORIES:
+            return local_reply(
+                "My memory is full. Delete something with /forget first.", "memory"
+            )
+        database.add_memory(argument)
+        return local_reply("Got it, I will remember that.", "memory")
+
+    # /forget
+    if not argument.isdigit() or not database.delete_memory(int(argument)):
+        return local_reply(
+            "I could not find that number. Use /memories to see the list.", "memory"
+        )
+    return local_reply("Done, I forgot that.", "memory")
+
+
 async def answer(message: str, history: list[dict]) -> dict:
-    """Handle the built-in /git command, otherwise ask the AI."""
-    if message.strip().lower() == "/git":
+    """Handle the built-in commands, otherwise ask the AI."""
+    text = message.strip()
+    command, _, argument = text.partition(" ")
+    command = command.lower()
+    argument = argument.strip()
+
+    if text.lower() == "/git":
         return {
             "reply": get_git_status(),
             "provider": "git",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    return await generate_response(message, history)
+
+    if command in ("/remember", "/memories", "/forget"):
+        return handle_memory_command(command, argument)
+
+    return await generate_response(message, history, database.list_memories())
 
 @app.post("/api/chat")
 async def chat(request: ChatRequest):

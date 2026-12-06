@@ -15,11 +15,12 @@ A personal AI assistant with a web chat interface. It is built with React, FastA
 - Understands English, Hindi and Hinglish, and replies in the language you use
 - Clear error messages for a missing key, no internet connection and rate limits
 - Type `/git` in the chat to see the Git status of the JARVIS folder (read-only, answered locally without calling the AI)
-- 19 automated tests; the AI is faked in the tests, so they need no API key or internet
+- 26 automated tests; the AI is faked in the tests, so they need no API key or internet
 - Voice input: speak your message and check the text before sending (Chrome or Edge; the browser may send audio to its own speech service)
 - Automatically retries when Gemini is busy
 - Read replies aloud (optional) with English and Hindi voices; with Edge's online voices, the reply text is sent to Microsoft to create the audio
 - Casual, friendly replies in the language you write in
+- Memory across chats: `/remember <fact>` saves a fact, `/memories` lists them, `/forget <number>` deletes one. Saved facts are stored locally and sent to Gemini with your messages, so don't save sensitive details.
 ## Architecture
 
 ```
