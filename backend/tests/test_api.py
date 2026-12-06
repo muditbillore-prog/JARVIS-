@@ -9,7 +9,7 @@ def ai_calls(monkeypatch):
     """Replace the real Gemini call with a fake one and record how it is used."""
     calls = []
 
-    async def fake_generate_response(message, history):
+    async def fake_generate_response(message, history, memories=None):
         calls.append({"message": message, "history": history})
         return {"reply": f"echo: {message}"}
 

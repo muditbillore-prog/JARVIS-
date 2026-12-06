@@ -40,3 +40,13 @@ def test_gives_clear_error_when_still_busy(monkeypatch):
     assert error.value.status_code == 503
     assert "busy" in error.value.detail
     assert len(calls) == 3
+
+
+def test_instructions_include_saved_memories():
+    text = chat_service.build_instructions([{"content": "my name is Mudit"}])
+
+    assert "my name is Mudit" in text
+
+
+def test_instructions_unchanged_without_memories():
+    assert chat_service.build_instructions(None) == chat_service.JARVIS_INSTRUCTIONS

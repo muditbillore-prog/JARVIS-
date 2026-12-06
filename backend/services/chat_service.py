@@ -61,6 +61,18 @@ def build_contents(history: list[dict] | None, message: str) -> list[dict]:
     contents.append({"role": "user", "parts": [{"text": message}]})
     return contents
 
+def build_instructions(memories: list[dict] | None) -> str:
+    """Add the facts the user asked JARVIS to remember."""
+    if not memories:
+        return JARVIS_INSTRUCTIONS
+
+    facts = "\n".join(f"- {item['content']}" for item in memories)
+    return (
+        JARVIS_INSTRUCTIONS
+        + "\nThe user asked you to remember these facts. Use them naturally "
+        "when relevant, and do not recite them:\n"
+        + facts
+    )
 
 async def post_to_gemini(headers: dict, payload: dict) -> httpx.Response:
     """Send the request, retrying a few times if Gemini is busy."""
@@ -77,7 +89,11 @@ async def post_to_gemini(headers: dict, payload: dict) -> httpx.Response:
     return response
 
 
-async def generate_response(message: str, history: list[dict] | None = None) -> dict:
+async def generate_response(
+    message: str,
+    history: list[dict] | None = None,
+    memories: list[dict] | None = None,
+) -> dict:
     """Generate an AI response using Google Gemini."""
 
     cleaned_message = message.strip()
@@ -95,7 +111,7 @@ async def generate_response(message: str, history: list[dict] | None = None) -> 
         )
 
     payload = {
-        "system_instruction": {"parts": [{"text": JARVIS_INSTRUCTIONS}]},
+        "system_instruction": {"parts": [{"text": build_instructions(memories)}]},
         "contents": build_contents(history, cleaned_message),
         "generationConfig": {"maxOutputTokens": 1000},
     }

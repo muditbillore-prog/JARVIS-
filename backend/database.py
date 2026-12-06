@@ -37,7 +37,13 @@ def init_db() -> None:
                     REFERENCES conversations(id) ON DELETE CASCADE,
                 role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
                 content TEXT NOT NULL,
-                timestamp TEXT NOT NULL
+                                timestamp TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS memories (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                content TEXT NOT NULL,
+                created_at TEXT NOT NULL
             );
             """
         )
@@ -93,3 +99,26 @@ def conversation_exists(conversation_id: str) -> bool:
             "SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)
         ).fetchone()
     return row is not None
+def add_memory(content: str) -> dict:
+    memory = {"content": content, "created_at": _now()}
+    with closing(get_connection()) as conn, conn:
+        cursor = conn.execute(
+            "INSERT INTO memories (content, created_at) VALUES (?, ?)",
+            (memory["content"], memory["created_at"]),
+        )
+        memory["id"] = cursor.lastrowid
+    return memory
+
+
+def list_memories() -> list[dict]:
+    with closing(get_connection()) as conn:
+        rows = conn.execute(
+            "SELECT id, content, created_at FROM memories ORDER BY id"
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def delete_memory(memory_id: int) -> bool:
+    with closing(get_connection()) as conn, conn:
+        cursor = conn.execute("DELETE FROM memories WHERE id = ?", (memory_id,))
+    return cursor.rowcount > 0
