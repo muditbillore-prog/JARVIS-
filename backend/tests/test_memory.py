@@ -59,3 +59,11 @@ def test_too_long_memory_is_rejected(client):
 
     assert "too long" in reply
     assert database.list_memories() == []
+
+
+def test_natural_remember_phrase_saves_a_fact(client, ai_calls):
+    reply = send(client, "Remember that my name is Mudit.")
+
+    assert reply == "Got it, I will remember that."
+    assert database.list_memories()[0]["content"] == "my name is Mudit"
+    assert ai_calls == []
