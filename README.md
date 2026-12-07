@@ -4,7 +4,7 @@ A personal AI assistant with a web chat interface. It is built with React, FastA
 
 ![JARVIS chat screenshot](docs/screenshot.png)
 
-> **Status: v1.** Chat with saved conversations works. Voice and automation are planned, not built yet.
+> **Status: v1.1.** Chat with saved conversations, voice input and output, memory across chats and a few approved actions work. A 3D black-and-white interface is included. A PowerPoint maker and WhatsApp message drafts are planned, not built yet.
 
 ## Features
 
@@ -15,7 +15,7 @@ A personal AI assistant with a web chat interface. It is built with React, FastA
 - Understands English, Hindi and Hinglish, and replies in the language you use
 - Clear error messages for a missing key, no internet connection and rate limits
 - Type `/git` in the chat to see the Git status of the JARVIS folder (read-only, answered locally without calling the AI)
-- 42 automated tests; the AI is faked in the tests, so they need no API key or internet
+- 56 automated tests; the AI is faked in the tests, so they need no API key or internet
 - Voice input: speak your message and check the text before sending (Chrome or Edge; the browser may send audio to its own speech service)
 - Automatically retries when Gemini is busy
 - Read replies aloud (optional) with English and Hindi voices; with Edge's online voices, the reply text is sent to Microsoft to create the audio
@@ -23,6 +23,9 @@ A personal AI assistant with a web chat interface. It is built with React, FastA
 - Memory across chats: `/remember <fact>` saves a fact, `/memories` lists them, `/forget <number>` deletes one. Saved facts are stored locally and sent to Gemini with your messages, so don't save sensitive details.
 - Open approved sites by typing or saying "open youtube" (YouTube, Google, Gmail, GitHub, WhatsApp Web). Only sites on a fixed list can be opened.
 - Say or type "remember that ..." (or "yaad rakho ...") to save a fact, with no slash command needed
+- Play music on YouTube by voice or text: "open youtube and play <song>" or "play <song> on youtube" opens the YouTube search results for it (it does not auto-play)
+- 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
+
 ## Architecture
 
 ```
