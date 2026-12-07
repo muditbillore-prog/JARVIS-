@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import JarvisScene from './JarvisScene.tsx'
+import type { AiState } from './JarvisScene.tsx'
 import {
   Activity,
   ArrowRight,
@@ -120,6 +122,7 @@ function App() {
     conversations.find((conversation) => conversation.id === activeConversationId) ?? null
 
   const chatMessages = activeConversation?.messages ?? []
+    const sceneState: AiState = isListening ? 'LISTENING' : isSending ? 'PROCESSING' : 'IDLE'
 
   useEffect(() => {
     let isMounted = true
@@ -379,6 +382,29 @@ function App() {
   return (
     <div className="app-shell">
       {/* SIDEBAR */}
+            <JarvisScene
+        aiState={sceneState}
+        nodes={[
+          { name: 'ACTIONS', hint: 'GO TO COMMAND CENTRE' },
+          { name: 'VOICE', hint: 'CLICK TO START / STOP MIC' },
+          { name: 'GIT', hint: 'CLICK TO PREPARE /git' },
+          { name: 'MEMORY', hint: 'CLICK TO PREPARE /memories' },
+        ]}
+        onNodeClick={(index) => {
+          if (index === 1) {
+            speech.stopSpeaking()
+            toggleListening()
+          } else if (index === 2) {
+            setPrompt('/git')
+            setActivePage('Ask JARVIS')
+          } else if (index === 3) {
+            setPrompt('/memories')
+            setActivePage('Ask JARVIS')
+          } else {
+            setActivePage('Command Centre')
+          }
+        }}
+      />
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon">

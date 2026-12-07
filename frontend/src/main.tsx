@@ -2,6 +2,7 @@ import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import './monolith.css'
 import JarvisScene from './JarvisScene.tsx'
 import type { AiState } from './JarvisScene.tsx'
 

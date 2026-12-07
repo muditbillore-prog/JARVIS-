@@ -1,0 +1,63 @@
+﻿/* Monolith MK-X look: black glass panels over the 3D scene */
+:root {
+  --void: #040405;
+  --glass: rgba(10, 10, 12, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.16);
+}
+
+html, body, #root {
+  background: var(--void) !important;
+}
+
+.app-shell {
+  background: transparent !important;
+  position: relative;
+  z-index: 1;
+}
+
+.main-area {
+  background: transparent !important;
+}
+
+.sidebar,
+.topbar,
+.conversation-sidebar,
+.assistant-chat-area {
+  background: var(--glass) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: var(--glass-line) !important;
+}
+
+/* Ask JARVIS page: conversations left, empty middle for the star, chat right */
+.assistant-workspace {
+  display: grid !important;
+  grid-template-columns: 260px 1fr minmax(380px, 34vw) !important;
+  gap: 16px;
+  background: transparent !important;
+  pointer-events: none;
+}
+.assistant-workspace > * {
+  pointer-events: auto;
+}
+.conversation-sidebar { grid-column: 1; }
+.assistant-chat-area { grid-column: 3; border: 1px solid var(--glass-line); border-radius: 16px; }
+
+/* Sidebar: black and white only */
+.sidebar > * {
+  filter: grayscale(1);
+}
+.sidebar .nav-item.active {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+.sidebar .brand-icon,
+.sidebar .workspace-avatar,
+.sidebar .profile-avatar,
+.sidebar .upgrade-icon,
+.sidebar .upgrade-card {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
