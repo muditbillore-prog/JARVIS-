@@ -38,13 +38,13 @@
   height: 42px;
   display: grid;
   place-items: center;
-  color: #b39aff;
+  color: #f1f1f1;
   background: linear-gradient(
     145deg,
-    rgba(152, 117, 255, 0.22),
+    rgba(204, 204, 204, 0.22),
     rgba(101, 184, 255, 0.08)
   );
-  border: 1px solid rgba(152, 117, 255, 0.25);
+  border: 1px solid rgba(204, 204, 204, 0.25);
   border-radius: 13px;
 }
 
@@ -89,7 +89,7 @@
   height: 34px;
   border-radius: 10px;
   font-weight: 700;
-  background: linear-gradient(135deg, #7654cf, #4b75b8);
+  background: linear-gradient(135deg, #a0a0a0, #4b75b8);
   color: white;
 }
 
@@ -152,18 +152,18 @@
 }
 
 .nav-item:hover {
-  color: #e5e1f5;
+  color: #ffffff;
   background: rgba(255, 255, 255, 0.04);
 }
 
 .nav-item.active {
-  color: #c5b2ff;
-  background: rgba(152, 117, 255, 0.11);
-  border-color: rgba(152, 117, 255, 0.13);
+  color: #ffffff;
+  background: rgba(204, 204, 204, 0.11);
+  border-color: rgba(204, 204, 204, 0.13);
 }
 
 .nav-item.active svg {
-  color: #a98aff;
+  color: #e2e2e2;
 }
 
 .nav-count {
@@ -187,11 +187,11 @@
 .upgrade-card {
   padding: 15px;
   margin-bottom: 15px;
-  border: 1px solid rgba(152, 117, 255, 0.14);
+  border: 1px solid rgba(204, 204, 204, 0.14);
   border-radius: 12px;
   background: linear-gradient(
     140deg,
-    rgba(152, 117, 255, 0.09),
+    rgba(204, 204, 204, 0.09),
     rgba(101, 184, 255, 0.025)
   );
 }
@@ -203,8 +203,8 @@
   place-items: center;
   margin-bottom: 12px;
   border-radius: 9px;
-  color: #b59cff;
-  background: rgba(152, 117, 255, 0.15);
+  color: #f3f3f3;
+  background: rgba(204, 204, 204, 0.15);
 }
 
 .upgrade-card strong {
@@ -318,8 +318,8 @@
   display: grid;
   place-items: center;
   background: #26283a;
-  border: 1px solid #46415d;
-  color: #d5c8ff;
+  border: 1px solid #707070;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 700;
 }
@@ -353,7 +353,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 19px;
-  color: #ae94ff;
+  color: #ebebeb;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.6px;
@@ -370,7 +370,7 @@
 }
 
 .welcome-section h1 span {
-  color: #a995e9;
+  color: #e7e7e7;
 }
 
 .welcome-section p {
@@ -393,7 +393,7 @@
 
 .core-ring {
   position: absolute;
-  border: 1px solid rgba(152, 117, 255, 0.17);
+  border: 1px solid rgba(204, 204, 204, 0.17);
   border-radius: 50%;
 }
 
@@ -414,7 +414,7 @@
 .ring-three {
   width: 195px;
   height: 195px;
-  border-color: rgba(152, 117, 255, 0.07);
+  border-color: rgba(204, 204, 204, 0.07);
 }
 
 .core-center {
@@ -422,15 +422,15 @@
   height: 76px;
   display: grid;
   place-items: center;
-  color: #c0aaff;
-  border: 1px solid rgba(152, 117, 255, 0.36);
+  color: #ffffff;
+  border: 1px solid rgba(204, 204, 204, 0.36);
   border-radius: 23px;
   background: linear-gradient(
     145deg,
-    rgba(152, 117, 255, 0.19),
+    rgba(204, 204, 204, 0.19),
     rgba(101, 184, 255, 0.06)
   );
-  box-shadow: 0 0 45px rgba(152, 117, 255, 0.12);
+  box-shadow: 0 0 45px rgba(204, 204, 204, 0.12);
   z-index: 1;
 }
 
@@ -456,7 +456,7 @@
 
 .command-composer {
   padding: 18px 20px 13px;
-  border: 1px solid rgba(152, 117, 255, 0.24);
+  border: 1px solid rgba(204, 204, 204, 0.24);
   border-radius: 15px;
   background: linear-gradient(
     135deg,
@@ -468,14 +468,14 @@
 }
 
 .command-composer:focus-within {
-  border-color: rgba(152, 117, 255, 0.5);
+  border-color: rgba(204, 204, 204, 0.5);
 }
 
 .composer-heading {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #c0adff;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 600;
 }
@@ -543,7 +543,7 @@
   border: none;
   border-radius: 9px;
   color: white;
-  background: #8564df;
+  background: #b4b4b4;
   transition: 0.2s;
 }
 
@@ -553,7 +553,7 @@
 }
 
 .send-button:not(:disabled):hover {
-  background: #a087f5;
+  background: #dbdbdb;
   transform: translateY(-1px);
 }
 
@@ -622,7 +622,7 @@
 
 .quick-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(152, 117, 255, 0.28);
+  border-color: rgba(204, 204, 204, 0.28);
   background: #151824;
 }
 
@@ -636,8 +636,8 @@
 }
 
 .quick-icon.purple {
-  color: #b69aff;
-  background: rgba(152, 117, 255, 0.13);
+  color: #f2f2f2;
+  background: rgba(204, 204, 204, 0.13);
 }
 
 .quick-icon.blue {
@@ -735,7 +735,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #b09aff;
+  color: #f0f0f0;
   font-size: 10px;
 }
 
@@ -761,8 +761,8 @@
   height: 39px;
   margin-bottom: 12px;
   border-radius: 12px;
-  background: rgba(152, 117, 255, 0.09);
-  color: #a78aff;
+  background: rgba(204, 204, 204, 0.09);
+  color: #e1e1e1;
 }
 
 .empty-activity strong {
@@ -845,10 +845,10 @@
   width: 66px;
   height: 66px;
   margin-bottom: 25px;
-  border: 1px solid rgba(152, 117, 255, 0.22);
+  border: 1px solid rgba(204, 204, 204, 0.22);
   border-radius: 19px;
-  background: rgba(152, 117, 255, 0.1);
-  color: #b59aff;
+  background: rgba(204, 204, 204, 0.1);
+  color: #f2f2f2;
 }
 
 .placeholder-page h1 {
@@ -875,7 +875,7 @@
 }
 
 .selected-workflow strong {
-  color: #b59aff;
+  color: #f2f2f2;
   font-size: 11px;
 }
 
@@ -891,15 +891,15 @@
   gap: 10px;
   margin-top: 25px;
   padding: 12px 16px;
-  border: 1px solid rgba(152, 117, 255, 0.2);
+  border: 1px solid rgba(204, 204, 204, 0.2);
   border-radius: 9px;
-  background: rgba(152, 117, 255, 0.1);
-  color: #c2aeff;
+  background: rgba(204, 204, 204, 0.1);
+  color: #ffffff;
   font-size: 11px;
 }
 
 .return-button:hover {
-  background: rgba(152, 117, 255, 0.18);
+  background: rgba(204, 204, 204, 0.18);
 }
 
 /* RESPONSIVE DESIGN */
@@ -1075,7 +1075,7 @@
 
 .chat-message.user {
   align-self: flex-end;
-  background: rgba(120, 90, 220, 0.14);
+  background: rgba(167, 167, 167, 0.14);
 }
 
 .chat-message.assistant {
@@ -1143,17 +1143,17 @@
   width: 100%;
   margin: 24px 0;
   padding: 12px;
-  border: 1px solid rgba(150,125,255,0.3);
+  border: 1px solid rgba(209, 209, 209,0.3);
   border-radius: 10px;
-  background: rgba(130,100,255,0.13);
-  color: #e9e3ff;
+  background: rgba(183, 183, 183,0.13);
+  color: #ffffff;
   font: inherit;
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
 .new-chat-button:hover {
-  background: rgba(130,100,255,0.23);
+  background: rgba(183, 183, 183,0.23);
 }
 
 .conversation-list {
@@ -1222,9 +1222,9 @@
 
 .chat-provider-label {
   padding: 6px 9px;
-  border: 1px solid rgba(150,125,255,0.2);
+  border: 1px solid rgba(209, 209, 209,0.2);
   border-radius: 6px;
-  color: #b7a6ff;
+  color: #fcfcfc;
   font-size: 9px;
   letter-spacing: 1px;
 }
@@ -1254,10 +1254,10 @@
   width: 64px;
   height: 64px;
   margin-bottom: 22px;
-  border: 1px solid rgba(150,125,255,0.25);
+  border: 1px solid rgba(209, 209, 209,0.25);
   border-radius: 20px;
-  background: rgba(130,100,255,0.12);
-  color: #c6b8ff;
+  background: rgba(183, 183, 183,0.12);
+  color: #ffffff;
 }
 
 .assistant-welcome h1 {
@@ -1317,8 +1317,8 @@
   height: 34px;
   border: 1px solid rgba(255,255,255,0.1);
   border-radius: 11px;
-  background: rgba(130,100,255,0.14);
-  color: #c7b9ff;
+  background: rgba(183, 183, 183,0.14);
+  color: #ffffff;
   font-size: 12px;
 }
 
@@ -1373,13 +1373,13 @@
 }
 
 .assistant-message-row.user .assistant-message-content p {
-  border-color: rgba(150,125,255,0.17);
+  border-color: rgba(209, 209, 209,0.17);
   border-radius: 14px 4px 14px 14px;
-  background: rgba(130,100,255,0.13);
+  background: rgba(183, 183, 183,0.13);
 }
 
 .typing-indicator {
-  color: #b9aaff !important;
+  color: #ffffff !important;
 }
 
 .assistant-composer-area {

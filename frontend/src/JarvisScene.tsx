@@ -33,7 +33,18 @@ interface JarvisSceneProps {
   pulse?: number
   // The scene writes its current "energy" (0..1) here so a waveform can read it
   energyRef?: MutableRefObject<number>
+  // Scrolling the page moves the camera closer to the core (default: on)
+  scrollZoom?: boolean
+  // 'high' = original look (glass crystal, 2200 particles), 'balanced' (default) and
+  // 'low' are lighter for laptops without a strong graphics card
+  quality?: 'high' | 'balanced' | 'low'
 }
+
+const QUALITY = {
+  high: { pixelRatio: 2, particles: 2200, glassCrystal: true },
+  balanced: { pixelRatio: 1.25, particles: 1200, glassCrystal: false },
+  low: { pixelRatio: 1, particles: 600, glassCrystal: false },
+} as const
 
 const THEMES = {
   noir: { primary: 0xffffff, secondary: 0xd4d8e0, darkCore: 0x060608, hex: 0xffffff, metalHex: 0xd4d8e0, voidHex: 0x040405, fogHex: 0x050507 },
@@ -218,6 +229,8 @@ export default function JarvisScene(props: JarvisSceneProps) {
       autoOrbit: true,
     }
 
+    const Q = QUALITY[propsRef.current.quality ?? 'balanced']
+
     // ---- Scene, camera, renderer, post-processing ----
     const scene = new THREE.Scene()
     scene.background = new THREE.Color(THEMES.noir.voidHex)
@@ -229,7 +242,7 @@ export default function JarvisScene(props: JarvisSceneProps) {
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
     renderer.setSize(window.innerWidth, window.innerHeight)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, Q.pixelRatio))
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.06
     container.appendChild(renderer.domElement)
@@ -389,10 +402,16 @@ export default function JarvisScene(props: JarvisSceneProps) {
 
     const crystalShell = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.18, 1),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xffffff, transmission: 0.92, roughness: 0.06, ior: 1.5, thickness: 1.2,
-        clearcoat: 1.0, clearcoatRoughness: 0.05, metalness: 0.0, transparent: true,
-      }),
+      Q.glassCrystal
+        ? new THREE.MeshPhysicalMaterial({
+            color: 0xffffff, transmission: 0.92, roughness: 0.06, ior: 1.5, thickness: 1.2,
+            clearcoat: 1.0, clearcoatRoughness: 0.05, metalness: 0.0, transparent: true,
+          })
+        : // Lighter look-alike: no refraction pass, still glossy with studio reflections
+          new THREE.MeshPhysicalMaterial({
+            color: 0xffffff, roughness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.05,
+            metalness: 0.0, transparent: true, opacity: 0.13, depthWrite: false,
+          }),
     )
     coreGroup.add(crystalShell)
     crystalShell.add(
@@ -449,14 +468,14 @@ export default function JarvisScene(props: JarvisSceneProps) {
     createGimbal(2.82, 0.038, [-0.002, 0.005, 0.006], [1.15, 0.2, -0.35], { notches: 36, blades: true, darkPrimary: true })
 
     // ---- 2,200 orbiting particles ----
-    const PARTICLE_COUNT = 2200
+    const PARTICLE_COUNT = Q.particles
     const pPositions = new Float32Array(PARTICLE_COUNT * 3)
     const pColors = new Float32Array(PARTICLE_COUNT * 3)
     const pOrbitData: { radius: number; theta: number; inclination: number; speed: number; phase: number }[] = []
 
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       const i3 = i * 3
-      const isDisk = i < 1500
+      const isDisk = i < PARTICLE_COUNT * 0.68
       const radius = isDisk ? 2.95 + Math.pow(Math.random(), 1.3) * 4.4 : 3.2 + Math.random() * 8.5
       const theta = Math.random() * Math.PI * 2
       const inclination = isDisk ? (Math.random() - 0.5) * 0.48 : (Math.random() - 0.5) * 2.2
@@ -600,6 +619,31 @@ export default function JarvisScene(props: JarvisSceneProps) {
     }
     canvasEl.addEventListener('pointerdown', onPointerDown)
     canvasEl.addEventListener('pointerup', onPointerUp)
+
+    // ---- Scroll zoom: scrolling the page moves the camera into the core ----
+    const ZOOM_PIXELS = 600 // scroll distance for the full zoom
+    const ZOOM_DEPTH = 5.2 // how much closer the camera gets
+    let zoomTarget = 0
+    let zoomCurrent = 0
+    let zoomPrev = 0
+    const zoomOffset = new THREE.Vector3()
+
+    const onScroll = (e: Event) => {
+      if (propsRef.current.scrollZoom === false) return
+      const t = e.target
+      let top = 0
+      if (t === document || t === document.documentElement || t === document.body) {
+        top = window.scrollY
+      } else if (t instanceof HTMLElement) {
+        // Ignore small scroll areas (chat messages, conversation list)
+        if (t.clientWidth < window.innerWidth * 0.5) return
+        top = t.scrollTop
+      } else {
+        return
+      }
+      zoomTarget = Math.min(1, Math.max(0, top / ZOOM_PIXELS))
+    }
+    window.addEventListener('scroll', onScroll, true)
 
     // ---- Camera presets ----
     const targetCameraPos = new THREE.Vector3(...CAMERA_VIEWS.STUDIO.pos)
@@ -816,14 +860,29 @@ export default function JarvisScene(props: JarvisSceneProps) {
       }
 
       // Camera: preset transition or gentle auto-orbit
+      zoomCurrent += (zoomTarget - zoomCurrent) * 0.08
       if (isCameraLerping) {
         camera.position.lerp(targetCameraPos, 0.055)
         controls.target.lerp(targetControlsLook, 0.055)
         if (camera.position.distanceTo(targetCameraPos) < 0.04) isCameraLerping = false
+        zoomPrev = zoomCurrent
       } else if (state.autoOrbit) {
         const orbitAngle = elapsed * 0.13
-        camera.position.x = Math.sin(orbitAngle) * 9.6
-        camera.position.z = Math.cos(orbitAngle) * 9.6
+        const radius = 9.6 - zoomCurrent * ZOOM_DEPTH
+        camera.position.x = Math.sin(orbitAngle) * radius
+        camera.position.z = Math.cos(orbitAngle) * radius
+        camera.position.y = 1.15 - zoomCurrent * 0.7
+        zoomPrev = zoomCurrent
+      } else {
+        // The user took manual control: apply only the change in zoom
+        const delta = zoomCurrent - zoomPrev
+        if (delta !== 0) {
+          zoomOffset.copy(camera.position).sub(controls.target)
+          const newLen = Math.min(controls.maxDistance, Math.max(controls.minDistance, zoomOffset.length() - delta * ZOOM_DEPTH))
+          zoomOffset.setLength(newLen)
+          camera.position.copy(controls.target).add(zoomOffset)
+          zoomPrev = zoomCurrent
+        }
       }
 
       controls.update()
@@ -844,6 +903,7 @@ export default function JarvisScene(props: JarvisSceneProps) {
       cancelAnimationFrame(frameId)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('scroll', onScroll, true)
       canvasEl.removeEventListener('pointerdown', onPointerDown)
       canvasEl.removeEventListener('pointerup', onPointerUp)
       controls.dispose()
