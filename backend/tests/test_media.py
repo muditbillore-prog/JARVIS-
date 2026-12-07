@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from services import media
 
@@ -11,6 +11,7 @@ from services import media
         ("open youtube and search python tutorial", "python tutorial"),
         ("youtube par kesariya chalao", "kesariya"),
         ("search cute cats on youtube!", "cute cats"),
+        ("Open YouTube and play Dhurandhar song and play the one which comes first", "Dhurandhar song"),
         ("\u092f\u0942\u091f\u094d\u092f\u0942\u092c \u092a\u0930 \u0915\u0947\u0938\u0930\u093f\u092f\u093e \u091a\u0932\u093e\u0913", "\u0915\u0947\u0938\u0930\u093f\u092f\u093e"),
     ],
 )

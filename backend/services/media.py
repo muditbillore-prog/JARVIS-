@@ -1,4 +1,4 @@
-﻿"""Play-on-YouTube helper.
+"""Play-on-YouTube helper.
 
 Opens a YouTube search for what the user asked. The AI model is never involved:
 the text is matched by fixed patterns, and only the youtube.com search page is opened.
@@ -25,6 +25,9 @@ _PATTERNS = [
 ]
 
 
+_TRAILING = re.compile(r"\s+and\s+(?:play|open|click)\b", re.IGNORECASE)
+
+
 def extract_youtube_query(text: str) -> str | None:
     """Return the search words if the text asks to play something on YouTube."""
     cleaned = text.strip().strip(" .,!?\u0964")
@@ -32,6 +35,7 @@ def extract_youtube_query(text: str) -> str | None:
         match = pattern.match(cleaned)
         if match:
             query = match.group(1).strip(" .,!?\u0964")
+            query = _TRAILING.split(query, maxsplit=1)[0].strip(" .,!?\u0964")
             if query and len(query) <= MAX_QUERY_LENGTH:
                 return query
     return None
