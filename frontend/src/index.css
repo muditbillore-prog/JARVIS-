@@ -29,9 +29,9 @@
   --text-secondary: #9298aa;
   --text-muted: #62697c;
 
-  --accent: #9875ff;
-  --accent-hover: #ad92ff;
-  --accent-soft: rgba(152, 117, 255, 0.12);
+  --accent: #cccccc;
+  --accent-hover: #e9e9e9;
+  --accent-soft: rgba(204, 204, 204, 0.12);
 
   --blue: #65b8ff;
   --success: #46d6a0;
@@ -91,7 +91,7 @@ a {
 }
 
 ::selection {
-  background: rgba(152, 117, 255, 0.3);
+  background: rgba(204, 204, 204, 0.3);
   color: #ffffff;
 }
 
