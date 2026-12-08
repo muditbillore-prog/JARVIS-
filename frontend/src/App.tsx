@@ -40,6 +40,7 @@ import FormattedText from "./FormattedText";
 import { useSpeechInput } from './useSpeechInput'
 import { useSpeechOutput } from './useSpeechOutput'
 import VoiceControls from './VoiceControls'
+import TasksPage from './TasksPage'
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -821,8 +822,10 @@ function App() {
             </section>
           )}
 
+                    {activePage === 'Tasks' && <TasksPage />}
+
           {/* OTHER MODULES */}
-          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && (
+          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && (
             <section className="placeholder-page">
               <div className="placeholder-icon">
                 {activePage === 'Coding Agent' ? (
