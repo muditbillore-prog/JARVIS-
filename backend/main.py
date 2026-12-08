@@ -202,3 +202,39 @@ async def chat(request: ChatRequest):
     database.add_message(request.conversation_id, "user", request.message.strip())
     database.add_message(request.conversation_id, "assistant", result["reply"])
     return result
+
+
+
+class TaskCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+
+
+class TaskUpdate(BaseModel):
+    done: bool
+
+
+@app.get("/api/tasks")
+async def get_tasks():
+    return database.list_tasks()
+
+
+@app.post("/api/tasks", status_code=201)
+async def new_task(request: TaskCreate):
+    title = request.title.strip()
+    if not title:
+        raise HTTPException(status_code=422, detail="Task title is empty.")
+    return database.add_task(title)
+
+
+@app.patch("/api/tasks/{task_id}", status_code=204)
+async def update_task(task_id: int, request: TaskUpdate):
+    if not database.set_task_done(task_id, request.done):
+        raise HTTPException(status_code=404, detail="Task not found.")
+    return Response(status_code=204)
+
+
+@app.delete("/api/tasks/{task_id}", status_code=204)
+async def remove_task(task_id: int):
+    if not database.delete_task(task_id):
+        raise HTTPException(status_code=404, detail="Task not found.")
+    return Response(status_code=204)
