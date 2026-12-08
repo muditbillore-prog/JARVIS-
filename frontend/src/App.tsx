@@ -100,6 +100,17 @@ const quickActions = [
 
 function App() {
   const [activePage, setActivePage] = useState('Command Centre')
+    const [openTasks, setOpenTasks] = useState(0)
+
+  // Load the open task count when the app starts.
+  useEffect(() => {
+    fetch('http://127.0.0.1:8000/api/tasks')
+      .then((response) => response.json())
+      .then((data: { done: boolean }[]) =>
+        setOpenTasks(data.filter((task) => !task.done).length)
+      )
+      .catch(() => {})
+  }, [])
   const [prompt, setPrompt] = useState('')
   const [selectedAction, setSelectedAction] = useState('')
 
@@ -440,7 +451,7 @@ function App() {
               >
                 <Icon size={18} strokeWidth={1.8} />
                 <span>{item.label}</span>
-                {item.label === 'Tasks' && <span className="nav-count">0</span>}
+                {item.label === 'Tasks' && <span className="nav-count">{openTasks}</span>}
               </button>
             )
           })}
@@ -822,7 +833,7 @@ function App() {
             </section>
           )}
 
-                    {activePage === 'Tasks' && <TasksPage />}
+                    {activePage === 'Tasks' && <TasksPage onCount={setOpenTasks} />}
 
           {/* OTHER MODULES */}
           {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && (
