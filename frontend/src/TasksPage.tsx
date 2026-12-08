@@ -10,7 +10,7 @@ const control = {
   color: 'white',
 }
 
-export default function TasksPage() {
+export default function TasksPage({ onCount }: { onCount: (count: number) => void }) {
   const [tasks, setTasks] = useState<Task[]>([])
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
@@ -19,7 +19,9 @@ export default function TasksPage() {
     try {
       const response = await fetch(API)
       if (!response.ok) throw new Error()
-      setTasks(await response.json())
+            const data: Task[] = await response.json()
+      setTasks(data)
+      onCount(data.filter((task) => !task.done).length)
       setError('')
     } catch {
       setError('Could not load tasks. Is the backend running?')
