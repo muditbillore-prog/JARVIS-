@@ -45,6 +45,12 @@ def init_db() -> None:
                 content TEXT NOT NULL,
                 created_at TEXT NOT NULL
             );
+                        CREATE TABLE IF NOT EXISTS tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                done INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
             """
         )
 
@@ -121,4 +127,37 @@ def list_memories() -> list[dict]:
 def delete_memory(memory_id: int) -> bool:
     with closing(get_connection()) as conn, conn:
         cursor = conn.execute("DELETE FROM memories WHERE id = ?", (memory_id,))
+    return cursor.rowcount > 0
+
+
+
+def add_task(title: str) -> dict:
+    created_at = _now()
+    with closing(get_connection()) as conn, conn:
+        cursor = conn.execute(
+            "INSERT INTO tasks (title, created_at) VALUES (?, ?)",
+            (title, created_at),
+        )
+    return {"id": cursor.lastrowid, "title": title, "done": False, "created_at": created_at}
+
+
+def list_tasks() -> list[dict]:
+    with closing(get_connection()) as conn:
+        rows = conn.execute(
+            "SELECT id, title, done, created_at FROM tasks ORDER BY done, id"
+        ).fetchall()
+    return [{**dict(row), "done": bool(row["done"])} for row in rows]
+
+
+def set_task_done(task_id: int, done: bool) -> bool:
+    with closing(get_connection()) as conn, conn:
+        cursor = conn.execute(
+            "UPDATE tasks SET done = ? WHERE id = ?", (int(done), task_id)
+        )
+    return cursor.rowcount > 0
+
+
+def delete_task(task_id: int) -> bool:
+    with closing(get_connection()) as conn, conn:
+        cursor = conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
     return cursor.rowcount > 0
