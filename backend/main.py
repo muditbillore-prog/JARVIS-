@@ -324,3 +324,9 @@ async def activity():
     )
     items.sort(key=lambda item: item["time"], reverse=True)
     return items[:30]
+
+
+@app.delete("/api/conversations", status_code=204)
+async def remove_all_conversations():
+    database.delete_all_conversations()
+    return Response(status_code=204)
