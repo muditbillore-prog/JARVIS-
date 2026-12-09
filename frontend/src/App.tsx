@@ -41,6 +41,7 @@ import { useSpeechInput } from './useSpeechInput'
 import { useSpeechOutput } from './useSpeechOutput'
 import VoiceControls from './VoiceControls'
 import TasksPage from './TasksPage'
+import VoicePage from './VoicePage'
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -259,8 +260,8 @@ function App() {
     }
   }
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    const handleSubmit = async (event?: React.FormEvent<HTMLFormElement>) => {
+    event?.preventDefault()
 
     const message = prompt.trim()
 
@@ -269,7 +270,7 @@ function App() {
     setPrompt('')
     setChatError('')
     setIsSending(true)
-    setActivePage('Ask JARVIS')
+    setActivePage((page) => (page === 'Voice Assistant' ? page : 'Ask JARVIS'))
 
     try {
       let conversationId = activeConversationId
@@ -834,9 +835,23 @@ function App() {
           )}
 
                     {activePage === 'Tasks' && <TasksPage onCount={setOpenTasks} />}
+                              {activePage === 'Voice Assistant' && (
+            <VoicePage
+              isListening={isListening}
+              isSending={isSending}
+              speechError={speechError}
+              chatError={chatError}
+              toggleListening={toggleListening}
+              speech={speech}
+              prompt={prompt}
+              setPrompt={setPrompt}
+              onSend={() => handleSubmit()}
+              lastReply={[...chatMessages].reverse().find((item) => item.role === 'assistant')?.content ?? ''}
+            />
+          )}
 
           {/* OTHER MODULES */}
-          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && (
+          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && activePage !== 'Voice Assistant' && (
             <section className="placeholder-page">
               <div className="placeholder-icon">
                 {activePage === 'Coding Agent' ? (
