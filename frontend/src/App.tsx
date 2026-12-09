@@ -105,14 +105,16 @@ const quickActions = [
 function App() {
   const [activePage, setActivePage] = useState('Command Centre')
     const [openTasks, setOpenTasks] = useState(0)
+      const [doneTasks, setDoneTasks] = useState(0)
 
   // Load the open task count when the app starts.
-  useEffect(() => {
+    useEffect(() => {
     fetch('http://127.0.0.1:8000/api/tasks')
       .then((response) => response.json())
-      .then((data: { done: boolean }[]) =>
+      .then((data: { done: boolean }[]) => {
         setOpenTasks(data.filter((task) => !task.done).length)
-      )
+        setDoneTasks(data.filter((task) => task.done).length)
+      })
       .catch(() => {})
   }, [])
   const [prompt, setPrompt] = useState('')
@@ -633,13 +635,13 @@ function App() {
                   <div className="overview-content">
                     <div className="overview-stat">
                       <span>Active tasks</span>
-                      <strong>0</strong>
-                      <small>No tasks added yet</small>
+                                            <strong>{openTasks}</strong>
+                      <small>{openTasks === 0 ? 'No open tasks' : 'Still to do'}</small>
                     </div>
                     <div className="overview-stat">
                       <span>Completed</span>
-                      <strong>0</strong>
-                      <small>Nothing completed yet</small>
+                                            <strong>{doneTasks}</strong>
+                      <small>{doneTasks === 0 ? 'Nothing completed yet' : 'Nice work'}</small>
                     </div>
                     <div className="overview-stat">
                       <span>Projects</span>
@@ -843,7 +845,12 @@ function App() {
             </section>
           )}
 
-                    {activePage === 'Tasks' && <TasksPage onCount={setOpenTasks} />}
+                    {activePage === 'Tasks' && <TasksPage
+              onCount={(open, done) => {
+                setOpenTasks(open)
+                setDoneTasks(done)
+              }}
+            />}
                               {activePage === 'Memory' && <MemoryPage />}
                               {activePage === 'Coding Agent' && <CodingPage />}
                               {activePage === 'My Workspace' && <WorkspacePage />}
