@@ -47,6 +47,7 @@ import CodingPage from './CodingPage'
 import MemoryPage from './MemoryPage'
 import ModelsPage from './ModelsPage'
 import ActivityPage from './ActivityPage'
+import SettingsPage from './SettingsPage'
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -853,6 +854,7 @@ function App() {
                 setDoneTasks(done)
               }}
             />}
+                              {activePage === 'Settings' && <SettingsPage />}
                               {activePage === 'Activity' && <ActivityPage />}
                               {activePage === 'AI Models' && <ModelsPage />}
                               {activePage === 'Memory' && <MemoryPage />}
@@ -874,7 +876,7 @@ function App() {
           )}
 
           {/* OTHER MODULES */}
-          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && activePage !== 'Voice Assistant' && activePage !== 'My Workspace' && activePage !== 'Coding Agent' && activePage !== 'Memory' && activePage !== 'AI Models' && activePage !== 'Activity' && (
+          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && activePage !== 'Voice Assistant' && activePage !== 'My Workspace' && activePage !== 'Coding Agent' && activePage !== 'Memory' && activePage !== 'AI Models' && activePage !== 'Activity' && activePage !== 'Settings' && (
             <section className="placeholder-page">
               <div className="placeholder-icon">
                 {activePage === 'Coding Agent' ? (
