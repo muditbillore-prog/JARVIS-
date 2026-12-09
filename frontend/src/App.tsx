@@ -351,6 +351,12 @@ function App() {
         onChange={(event) => setPrompt(event.target.value)}
         placeholder={placeholder}
         rows={2}
+                onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault()
+            event.currentTarget.form?.requestSubmit()
+          }
+        }}
       />
 
       <div className="composer-footer">
