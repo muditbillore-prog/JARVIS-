@@ -12,6 +12,7 @@ from services.actions import ALLOWED_SITES, clean_name, open_site
 from services.memory_phrases import extract_memory_request
 from services.media import play_on_youtube
 from services.task_phrases import extract_task_request
+from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
 
 app = FastAPI(
     title="JARVIS API",
@@ -264,3 +265,21 @@ async def remove_memory(memory_id: int):
     if not database.delete_memory(memory_id):
         raise HTTPException(status_code=404, detail="Memory not found.")
     return Response(status_code=204)
+
+
+class CodeRequest(BaseModel):
+    mode: Literal["explain", "bugs", "improve"]
+    code: str = Field(min_length=1, max_length=8000)
+
+
+@app.post("/api/code-help")
+async def code_help(request: CodeRequest):
+    if not request.code.strip():
+        raise HTTPException(status_code=422, detail="Paste some code first.")
+    return await generate_response(
+        build_code_prompt(request.mode, request.code),
+        None,
+        None,
+        instructions=CODE_INSTRUCTIONS,
+        max_tokens=2000,
+    )
