@@ -11,6 +11,7 @@ from services.git_service import get_git_status
 from services.actions import ALLOWED_SITES, clean_name, open_site
 from services.memory_phrases import extract_memory_request
 from services.media import play_on_youtube
+from services.task_phrases import extract_task_request
 
 app = FastAPI(
     title="JARVIS API",
@@ -173,9 +174,17 @@ async def answer(message: str, history: list[dict]) -> dict:
     if command == "/open" or (command == "open" and clean_name(argument) in ALLOWED_SITES):
         return local_reply(open_site(argument), "action")
 
+    task_title = extract_task_request(text)
+    if task_title:
+        if len(task_title) > 200:
+            return local_reply("That task is too long. Keep it under 200 characters.", "tasks")
+        database.add_task(task_title)
+        return local_reply(f"Added to your tasks: {task_title}", "tasks")
+
     play_message = play_on_youtube(text)
     if play_message:
         return local_reply(play_message, "action")
+
     fact = extract_memory_request(text)
     if fact:
         return handle_memory_command("/remember", fact)
