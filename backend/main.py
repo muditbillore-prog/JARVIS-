@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timezone
 from typing import Literal
 
@@ -7,6 +8,7 @@ from pydantic import BaseModel, Field
 
 import database
 from services.chat_service import generate_response
+from services import chat_service
 from services.git_service import get_git_status
 from services.actions import ALLOWED_SITES, clean_name, open_site
 from services.memory_phrases import extract_memory_request
@@ -297,3 +299,14 @@ async def new_memory(request: MemoryCreate):
     if len(database.list_memories()) >= MAX_MEMORIES:
         raise HTTPException(status_code=409, detail="Memory is full. Delete something first.")
     return database.add_memory(content)
+
+
+@app.get("/api/models")
+async def model_info():
+    # Only report whether keys exist. Never send the keys themselves.
+    return {
+        "provider": "Google Gemini",
+        "model": chat_service.MODEL,
+        "gemini_key_set": bool(chat_service.API_KEY),
+        "youtube_key_set": bool(os.getenv("YOUTUBE_API_KEY", "").strip()),
+    }
