@@ -161,3 +161,10 @@ def delete_task(task_id: int) -> bool:
     with closing(get_connection()) as conn, conn:
         cursor = conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
     return cursor.rowcount > 0
+
+
+def delete_all_conversations() -> int:
+    """Delete every chat. Their messages are removed with them."""
+    with closing(get_connection()) as conn, conn:
+        cursor = conn.execute("DELETE FROM conversations")
+    return cursor.rowcount
