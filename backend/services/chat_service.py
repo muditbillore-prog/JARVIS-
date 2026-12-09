@@ -92,7 +92,9 @@ async def post_to_gemini(headers: dict, payload: dict) -> httpx.Response:
 async def generate_response(
     message: str,
     history: list[dict] | None = None,
-    memories: list[dict] | None = None,
+        memories: list[dict] | None = None,
+    instructions: str | None = None,
+    max_tokens: int = 1000,
 ) -> dict:
     """Generate an AI response using Google Gemini."""
 
@@ -111,9 +113,9 @@ async def generate_response(
         )
 
     payload = {
-        "system_instruction": {"parts": [{"text": build_instructions(memories)}]},
+                "system_instruction": {"parts": [{"text": instructions or build_instructions(memories)}]},
         "contents": build_contents(history, cleaned_message),
-        "generationConfig": {"maxOutputTokens": 1000},
+                "generationConfig": {"maxOutputTokens": max_tokens},
     }
     headers = {
         "x-goog-api-key": API_KEY,
