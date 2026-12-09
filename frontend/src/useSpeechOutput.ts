@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 
 export type SpeechLanguage = 'en-IN' | 'hi-IN'
+// Read a saved setting (the Settings page stores these in the browser).
+function loadSetting(key: string, fallback: string) {
+  try {
+    return localStorage.getItem(key) ?? fallback
+  } catch {
+    return fallback
+  }
+}
 
 // Remove symbols that should not be read aloud
 function cleanForSpeech(text: string) {
@@ -12,8 +20,10 @@ function cleanForSpeech(text: string) {
 }
 
 export function useSpeechOutput() {
-  const [enabled, setEnabled] = useState(false)
-  const [language, setLanguage] = useState<SpeechLanguage>('en-IN')
+    const [enabled, setEnabled] = useState(loadSetting('jarvis.readAloud', 'off') === 'on')
+  const [language, setLanguage] = useState<SpeechLanguage>(
+    loadSetting('jarvis.language', 'en-IN') === 'hi-IN' ? 'hi-IN' : 'en-IN'
+  )
   // The chosen voice is remembered separately for each language
   const [voiceNames, setVoiceNames] = useState<Record<SpeechLanguage, string>>({
     'en-IN': '',
