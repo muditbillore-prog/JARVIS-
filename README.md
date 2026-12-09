@@ -1,30 +1,58 @@
 # JARVIS
 
-A personal AI assistant with a web chat interface. It is built with React, FastAPI and Google Gemini, and conversations are saved in a local SQLite database.
+A personal AI assistant with a web interface. It is built with React, FastAPI and Google Gemini, and everything you save (chats, tasks, memories) is stored in a local SQLite database.
 
 ![JARVIS chat screenshot](docs/screenshot.png)
 
-> **Status: v1.1.** Chat with saved conversations, voice input and output, memory across chats and a few approved actions work. A 3D black-and-white interface is included. A PowerPoint maker and WhatsApp message drafts are planned, not built yet.
+> **Status: actively developed.** Chat, voice, memory, tasks, a code helper and all sidebar pages are built and tested. A PowerPoint maker and WhatsApp message drafts are planned, not built yet.
+
+## Screenshots
+
+| Command Centre | Tasks |
+| --- | --- |
+| ![Command Centre](docs/command-centre.png) | ![Tasks](docs/tasks.png) |
+
+| Coding Agent | My Workspace |
+| --- | --- |
+| ![Coding Agent](docs/coding-agent.png) | ![My Workspace](docs/workspace.png) |
 
 ## Features
 
+### Chat
 - Chat with Gemini through a FastAPI backend, so the API key never reaches the browser
 - Conversation memory: the last 20 messages of a chat are sent along with each new message
 - Conversations are saved in SQLite and survive a page refresh
-- Delete any conversation with the trash icon next to it in the chat list
-- Understands English, Hindi and Hinglish, and replies in the language you use
+- Delete any conversation with the trash icon, or clear all chats from Settings
+- Press Enter to send, Shift+Enter for a new line
+- Understands English, Hindi and Hinglish, and replies in the language you use, in a casual and friendly way
+- Automatically retries when Gemini is busy
 - Clear error messages for a missing key, no internet connection and rate limits
 - Type `/git` in the chat to see the Git status of the JARVIS folder (read-only, answered locally without calling the AI)
-- 56 automated tests; the AI is faked in the tests, so they need no API key or internet
+
+### Voice
 - Voice input: speak your message and check the text before sending (Chrome or Edge; the browser may send audio to its own speech service)
-- Automatically retries when Gemini is busy
 - Read replies aloud (optional) with English and Hindi voices; with Edge's online voices, the reply text is sent to Microsoft to create the audio
-- Casual, friendly replies in the language you write in
-- Memory across chats: `/remember <fact>` saves a fact, `/memories` lists them, `/forget <number>` deletes one. Saved facts are stored locally and sent to Gemini with your messages, so don't save sensitive details.
+- A Voice Assistant page with a big mic button, a text box and the read-aloud controls in one place
+- Settings let you choose whether read-aloud is on when JARVIS starts, and the default voice language
+
+### Memory, tasks and actions
+- Memory across chats: `/remember <fact>` saves a fact, `/memories` lists them, `/forget <number>` deletes one. You can also say or type "remember that ..." (or "yaad rakho ..."). Saved facts are stored locally and sent to Gemini with your messages, so don't save sensitive details.
+- A Memory page to add, view and forget saved facts
+- Tasks: add, tick off and delete tasks on the Tasks page, or say or type "add task study DBMS" (or `/task study DBMS`). The sidebar and the Command Centre show your open and completed counts.
 - Open approved sites by typing or saying "open youtube" (YouTube, Google, Gmail, GitHub, WhatsApp Web). Only sites on a fixed list can be opened.
-- Say or type "remember that ..." (or "yaad rakho ...") to save a fact, with no slash command needed
-- Play music on YouTube by voice or text: "open youtube and play <song>" or "play <song> on youtube" opens the YouTube search results for it (it does not auto-play)
+- Play music on YouTube by voice or text: "open youtube and play <song>" or "play <song> on youtube". With an optional YouTube API key the first matching video opens directly; without it, the YouTube search results open instead.
+
+### Pages
+- **Command Centre:** quick actions and a task overview
+- **My Workspace:** the Git status of the project, your open tasks and your saved memories
+- **Coding Agent:** paste code and ask JARVIS to explain it, find bugs or suggest improvements. The code you paste is sent to Gemini, so never paste passwords or API keys.
+- **AI Models:** shows which model JARVIS uses and whether the Gemini and YouTube keys are set (it never shows the keys)
+- **Activity:** your latest chats, tasks and memories in one list
+- **Settings:** voice defaults and a "Clear all chats" button with a confirmation
 - 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
+
+### Quality
+- 81 automated tests; the AI is faked in the tests, so they need no API key or internet
 
 ## Architecture
 
@@ -33,20 +61,28 @@ React + TypeScript (Vite)  --- HTTP / JSON --->  FastAPI backend
       localhost:5173                              localhost:8000
                                                     |
                                                     |-- database.py              -> SQLite (data/jarvis.db)
-                                                    '-- services/chat_service.py -> Google Gemini API
+                                                    |-- services/chat_service.py -> Google Gemini API
+                                                    '-- services/media.py        -> YouTube Data API (optional)
 ```
 
 ```
 JARVIS/
-├── backend/
-│   ├── main.py                 # API routes
-│   ├── database.py             # SQLite storage for conversations and messages
-│   ├── services/
-│   │   └── chat_service.py     # Gemini request and error handling
-│   ├── tests/                  # pytest tests
-│   └── requirements.txt
-├── frontend/                   # React + TypeScript (Vite, Tailwind CSS)
-└── docs/                       # screenshots
++-- backend/
+|   +-- main.py                 # API routes
+|   +-- database.py             # SQLite: conversations, messages, memories, tasks
+|   +-- services/
+|   |   +-- chat_service.py     # Gemini request, retries and error handling
+|   |   +-- code_helper.py      # Prompts for the Coding Agent
+|   |   +-- git_service.py      # Read-only Git status
+|   |   +-- actions.py          # Approved sites that can be opened
+|   |   +-- media.py            # "Play on YouTube" commands
+|   |   +-- memory_phrases.py   # "Remember that ..." phrases
+|   |   +-- task_phrases.py     # "Add task ..." phrases
+|   +-- tests/                  # pytest tests
+|   +-- requirements.txt
++-- frontend/                   # React + TypeScript (Vite, Tailwind CSS)
+|   +-- src/                    # App, 3D scene, one file per page, voice hooks
++-- docs/                       # screenshots
 ```
 
 ## API
@@ -56,9 +92,21 @@ JARVIS/
 | GET | `/api/health` | Check that the backend is running |
 | GET | `/api/conversations` | List saved conversations |
 | POST | `/api/conversations` | Create a conversation |
+| DELETE | `/api/conversations` | Delete all conversations |
 | GET | `/api/conversations/{id}/messages` | Get the messages of a conversation |
 | DELETE | `/api/conversations/{id}` | Delete a conversation and its messages |
 | POST | `/api/chat` | Send a message and get the AI reply (saved if `conversation_id` is given) |
+| GET | `/api/tasks` | List tasks |
+| POST | `/api/tasks` | Add a task |
+| PATCH | `/api/tasks/{id}` | Mark a task done or not done |
+| DELETE | `/api/tasks/{id}` | Delete a task |
+| GET | `/api/memories` | List saved memories |
+| POST | `/api/memories` | Save a memory |
+| DELETE | `/api/memories/{id}` | Delete a memory |
+| GET | `/api/git` | Read-only Git status of the project |
+| GET | `/api/models` | Model name and whether the API keys are set |
+| GET | `/api/activity` | Latest chats, tasks and memories |
+| POST | `/api/code-help` | Explain, debug or improve pasted code |
 
 ## Getting started
 
@@ -81,6 +129,8 @@ Copy-Item .env.example .env
 
 Then open `backend/.env` and replace `your_api_key_here` with your own Gemini key.
 
+Optional: to let "play <song> on youtube" open the first video directly, add a line `YOUTUBE_API_KEY=your_key` to `backend/.env`. You can create a free key by enabling the YouTube Data API v3 in Google Cloud.
+
 Then start the server:
 
 ```powershell
@@ -98,7 +148,9 @@ npm run dev
 ```
 
 Open http://localhost:5173 in your browser.
+
 ### One-click start (Windows)
+
 After the first-time setup above, double-click `start-jarvis.bat`. It starts the backend and the frontend in two windows and opens the app in your browser. Close both windows to stop JARVIS.
 
 ## Running the tests
@@ -111,14 +163,13 @@ python -m pytest -v
 
 ## Privacy
 
-`backend/.env` and the database file are listed in `.gitignore`, so they are never committed. The free Gemini tier may use prompts to improve Google products, so avoid sending sensitive data.
+`backend/.env` and the database file are listed in `.gitignore`, so they are never committed. Your messages, saved memories and any code you paste into the Coding Agent are sent to Gemini, and the free Gemini tier may use prompts to improve Google products, so avoid sending sensitive data. If you use the optional YouTube key, your search words are sent to the YouTube Data API.
 
 ## Roadmap
 
 Planned, not built yet:
 
-
-
+- A PowerPoint maker and WhatsApp message drafts
 - Chat with your own documents
 - A review-and-approve helper for Git pushes (it will never push on its own)
 - File tools limited to folders you choose
