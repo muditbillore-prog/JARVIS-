@@ -247,3 +247,20 @@ async def remove_task(task_id: int):
     if not database.delete_task(task_id):
         raise HTTPException(status_code=404, detail="Task not found.")
     return Response(status_code=204)
+
+
+@app.get("/api/git")
+async def git_status():
+    return {"status": get_git_status()}
+
+
+@app.get("/api/memories")
+async def get_memories():
+    return database.list_memories()
+
+
+@app.delete("/api/memories/{memory_id}", status_code=204)
+async def remove_memory(memory_id: int):
+    if not database.delete_memory(memory_id):
+        raise HTTPException(status_code=404, detail="Memory not found.")
+    return Response(status_code=204)
