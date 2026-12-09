@@ -42,6 +42,7 @@ import { useSpeechOutput } from './useSpeechOutput'
 import VoiceControls from './VoiceControls'
 import TasksPage from './TasksPage'
 import VoicePage from './VoicePage'
+import WorkspacePage from './WorkspacePage'
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -841,6 +842,7 @@ function App() {
           )}
 
                     {activePage === 'Tasks' && <TasksPage onCount={setOpenTasks} />}
+                              {activePage === 'My Workspace' && <WorkspacePage />}
                               {activePage === 'Voice Assistant' && (
             <VoicePage
               isListening={isListening}
@@ -857,7 +859,7 @@ function App() {
           )}
 
           {/* OTHER MODULES */}
-          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && activePage !== 'Voice Assistant' && (
+          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && activePage !== 'Voice Assistant' && activePage !== 'My Workspace' && (
             <section className="placeholder-page">
               <div className="placeholder-icon">
                 {activePage === 'Coding Agent' ? (
