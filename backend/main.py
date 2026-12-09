@@ -310,3 +310,17 @@ async def model_info():
         "gemini_key_set": bool(chat_service.API_KEY),
         "youtube_key_set": bool(os.getenv("YOUTUBE_API_KEY", "").strip()),
     }
+
+
+@app.get("/api/activity")
+async def activity():
+    items = (
+        [{"type": "chat", "text": c["title"], "time": c["created_at"]}
+         for c in database.list_conversations()]
+        + [{"type": "task", "text": t["title"], "time": t["created_at"]}
+           for t in database.list_tasks()]
+        + [{"type": "memory", "text": m["content"], "time": m["created_at"]}
+           for m in database.list_memories()]
+    )
+    items.sort(key=lambda item: item["time"], reverse=True)
+    return items[:30]
