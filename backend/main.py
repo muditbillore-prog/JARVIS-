@@ -283,3 +283,17 @@ async def code_help(request: CodeRequest):
         instructions=CODE_INSTRUCTIONS,
         max_tokens=2000,
     )
+
+
+class MemoryCreate(BaseModel):
+    content: str = Field(min_length=1, max_length=MAX_MEMORY_LENGTH)
+
+
+@app.post("/api/memories", status_code=201)
+async def new_memory(request: MemoryCreate):
+    content = request.content.strip()
+    if not content:
+        raise HTTPException(status_code=422, detail="Memory is empty.")
+    if len(database.list_memories()) >= MAX_MEMORIES:
+        raise HTTPException(status_code=409, detail="Memory is full. Delete something first.")
+    return database.add_memory(content)
