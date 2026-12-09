@@ -43,6 +43,7 @@ import VoiceControls from './VoiceControls'
 import TasksPage from './TasksPage'
 import VoicePage from './VoicePage'
 import WorkspacePage from './WorkspacePage'
+import CodingPage from './CodingPage'
 
 type ChatMessage = {
   role: 'user' | 'assistant'
@@ -842,6 +843,7 @@ function App() {
           )}
 
                     {activePage === 'Tasks' && <TasksPage onCount={setOpenTasks} />}
+                              {activePage === 'Coding Agent' && <CodingPage />}
                               {activePage === 'My Workspace' && <WorkspacePage />}
                               {activePage === 'Voice Assistant' && (
             <VoicePage
@@ -859,7 +861,7 @@ function App() {
           )}
 
           {/* OTHER MODULES */}
-          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && activePage !== 'Voice Assistant' && activePage !== 'My Workspace' && (
+          {activePage !== 'Command Centre' && activePage !== 'Ask JARVIS' && activePage !== 'Tasks' && activePage !== 'Voice Assistant' && activePage !== 'My Workspace' && activePage !== 'Coding Agent' && (
             <section className="placeholder-page">
               <div className="placeholder-icon">
                 {activePage === 'Coding Agent' ? (
