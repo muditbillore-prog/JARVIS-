@@ -1,25 +1,40 @@
 import os
 import re
+import unicodedata
 from pathlib import Path
 
 from services.actions import clean_name
 
-# Matches: "open college folder", "open my college folder", "open folder college",
+# English: "open college folder", "open my college folder", "open folder college",
 # "open college" and "/folder college"
 PATTERN = re.compile(
     r"^(?:/folder\s+|open\s+(?:my\s+|the\s+)?(?:folder\s+)?)(.+?)(?:\s+folder)?$",
     re.IGNORECASE,
 )
 
+# Hindi and Hinglish: "sonarx folder kholo", "सोनार एक्स फोल्डर खोल"
+HINDI_PATTERN = re.compile(
+    r"^(.+?)\s*(?:folder|फ\u093c?ोल्डर)\s*(?:खोलिए|खोलिये|खोलो|खोल|kholo|khol|open|ओपन)$",
+    re.IGNORECASE,
+)
+
+
+def _key(name: str) -> str:
+    """Make a spoken or typed name comparable."""
+    return unicodedata.normalize("NFC", clean_name(name))
+
 
 def load_folders() -> dict[str, Path]:
-    """Read the approved folders from JARVIS_FOLDERS: name=path;name=path"""
+    """Read JARVIS_FOLDERS: name=path;name|alias|alias=path"""
     folders = {}
     for part in os.getenv("JARVIS_FOLDERS", "").split(";"):
-        name, separator, path = part.partition("=")
-        key = clean_name(name)
-        if separator and key and path.strip():
-            folders[key] = Path(path.strip())
+        names, separator, path = part.partition("=")
+        if not separator or not path.strip():
+            continue
+        for name in names.split("|"):
+            key = _key(name)
+            if key:
+                folders[key] = Path(path.strip())
     return folders
 
 
@@ -29,13 +44,13 @@ def _open_in_explorer(path: Path) -> None:
 
 def open_folder_request(text: str) -> str | None:
     """Open an approved folder. Returns None if the text is not a folder request."""
-    cleaned = text.strip().rstrip(".!?")
-    match = PATTERN.match(cleaned)
+    cleaned = unicodedata.normalize("NFC", text.strip()).rstrip(".!?।")
+    match = PATTERN.match(cleaned) or HINDI_PATTERN.match(cleaned)
     if not match:
         return None
 
     folders = load_folders()
-    name = clean_name(match.group(1))
+    name = _key(match.group(1))
     path = folders.get(name)
 
     if path is None:
