@@ -10,7 +10,7 @@ def setup(monkeypatch, tmp_path):
     """Two fake approved folders (one exists, one does not) and a fake File Explorer."""
     college = tmp_path / "College"
     college.mkdir()
-    monkeypatch.setenv("JARVIS_FOLDERS", f"college={college};missing={tmp_path / 'Nope'}")
+    monkeypatch.setenv("JARVIS_FOLDERS", f"college|कॉलेज={college};missing={tmp_path / 'Nope'}")
     opened = []
     monkeypatch.setattr(folders, "_open_in_explorer", lambda path: opened.append(path))
     return opened, college
@@ -70,3 +70,19 @@ def test_folder_command_in_chat_does_not_call_the_ai(setup, monkeypatch):
     assert reply == "Opened college folder."
     assert opened == [college]
     assert ai_calls == []
+
+
+
+def test_hindi_phrases_and_aliases(setup):
+    opened, college = setup
+
+    for phrase in [
+        "कॉलेज फोल्डर खोल।",
+        "कॉलेज फ़ोल्डर खोलो",
+        "college folder kholo",
+        "open कॉलेज folder",
+    ]:
+        reply = folders.open_folder_request(phrase)
+        assert reply is not None and reply.startswith("Opened")
+
+    assert opened == [college] * 4
