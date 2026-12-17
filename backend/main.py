@@ -14,6 +14,7 @@ from services.actions import ALLOWED_SITES, clean_name, open_site
 from services.memory_phrases import extract_memory_request
 from services.media import play_on_youtube
 from services.task_phrases import extract_task_request
+from services.folders import open_folder_request
 from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
 
 app = FastAPI(
@@ -176,6 +177,10 @@ async def answer(message: str, history: list[dict]) -> dict:
 
     if command == "/open" or (command == "open" and clean_name(argument) in ALLOWED_SITES):
         return local_reply(open_site(argument), "action")
+    
+    folder_message = open_folder_request(text)
+    if folder_message:
+        return local_reply(folder_message, "action")
 
     task_title = extract_task_request(text)
     if task_title:
