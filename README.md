@@ -39,6 +39,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Memory across chats: `/remember <fact>` saves a fact, `/memories` lists them, `/forget <number>` deletes one. You can also say or type "remember that ..." (or "yaad rakho ..."). Saved facts are stored locally and sent to Gemini with your messages, so don't save sensitive details. 
 - Memory suggestions: on the Memory page, "Suggest from this chat" proposes facts worth remembering. You approve or dismiss each one, so nothing is saved automatically. It sends your recent messages to Gemini, and its instructions tell it to skip private details such as passwords, keys and health or money information
 - Tasks awareness: ask "what are my tasks?" (or "mere tasks") and JARVIS answers from your saved task list, listing open tasks and the completed count. It is answered locally without calling the AI
+- Chat search: type `/search <word>` or "search my chats for <word>" to find that word in your saved chats. It lists matching chats with a short snippet, runs locally and does not call the AI
 - A Memory page to add, view and forget saved facts
 - Tasks: add, tick off and delete tasks on the Tasks page, or say or type "add task study DBMS" (or `/task study DBMS`). The sidebar and the Command Centre show your open and completed counts.
 - Open approved sites by typing or saying "open youtube" (YouTube, Google, Gmail, GitHub, WhatsApp Web). Only sites on a fixed list can be opened.
@@ -59,7 +60,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
 
 ### Quality
-- 110 automated tests; the AI is faked in the tests, so they need no API key or internet
+- 117 automated tests; the AI is faked in the tests, so they need no API key or internet
 
 ## Architecture
 

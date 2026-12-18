@@ -15,6 +15,7 @@ from services.memory_phrases import extract_memory_request
 from services.media import play_on_youtube
 from services.task_phrases import extract_task_request
 from services.task_questions import describe_tasks, is_task_question
+from services.chat_search import parse_search_request, search_chats
 from services.folders import open_folder_request
 from services.file_ops import handle_file_request
 from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
@@ -192,6 +193,13 @@ async def answer(message: str, history: list[dict]) -> dict:
     folder_message = open_folder_request(text)
     if folder_message:
         return local_reply(folder_message, "action")
+
+    search_query = parse_search_request(text)
+    if search_query:
+        return local_reply(
+            search_chats(search_query, database.list_conversations(), database.get_messages),
+            "search",
+        )
 
     if is_task_question(text):
         return local_reply(describe_tasks(database.list_tasks()), "tasks")
