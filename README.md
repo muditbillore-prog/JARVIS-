@@ -43,6 +43,11 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Play music on YouTube by voice or text: "open youtube and play <song>" or "play <song> on youtube". With an optional YouTube API key the first matching video opens directly; without it, the YouTube search results open instead.
 
 ### Pages
+### Folders and files
+- Open a folder by voice or text: "open college folder", `/folder <name>`, or Hindi phrases like "क्रॉप एआई फ़ोल्डर खोलो"
+- Copy or move a file between folders: "copy report.pdf from downloads to college". JARVIS asks first and only acts after you say yes
+- Safe by design: only folders you list in your local `.env` are allowed, file names with paths are refused, nothing is ever deleted, and existing files are never overwritten
+- Your folder list stays in `backend/.env`, which is not committed to Git
 - **Command Centre:** quick actions and a task overview
 - **My Workspace:** the Git status of the project, your open tasks and your saved memories
 - **Coding Agent:** paste code and ask JARVIS to explain it, find bugs or suggest improvements. The code you paste is sent to Gemini, so never paste passwords or API keys.
@@ -52,7 +57,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
 
 ### Quality
-- 81 automated tests; the AI is faked in the tests, so they need no API key or internet
+- 97 automated tests; the AI is faked in the tests, so they need no API key or internet
 
 ## Architecture
 
@@ -172,7 +177,7 @@ Planned, not built yet:
 - A PowerPoint maker and WhatsApp message drafts
 - Chat with your own documents
 - A review-and-approve helper for Git pushes (it will never push on its own)
-- File tools limited to folders you choose
+
 
 ## License
 
