@@ -15,6 +15,7 @@ from services.memory_phrases import extract_memory_request
 from services.media import play_on_youtube
 from services.task_phrases import extract_task_request
 from services.folders import open_folder_request
+from services.file_ops import handle_file_request
 from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
 
 app = FastAPI(
@@ -108,6 +109,8 @@ async def remove_conversation(conversation_id: str):
         raise HTTPException(status_code=404, detail="Conversation not found.")
     database.delete_conversation(conversation_id)
     return Response(status_code=204)
+
+
 MAX_MEMORIES = 50
 MAX_MEMORY_LENGTH = 200
 
@@ -177,7 +180,11 @@ async def answer(message: str, history: list[dict]) -> dict:
 
     if command == "/open" or (command == "open" and clean_name(argument) in ALLOWED_SITES):
         return local_reply(open_site(argument), "action")
-    
+
+    file_message = handle_file_request(text)
+    if file_message:
+        return local_reply(file_message, "action")
+
     folder_message = open_folder_request(text)
     if folder_message:
         return local_reply(folder_message, "action")
@@ -202,6 +209,7 @@ async def answer(message: str, history: list[dict]) -> dict:
 
     return await generate_response(message, history, database.list_memories())
 
+
 @app.post("/api/chat")
 async def chat(request: ChatRequest):
     # Old behaviour: no conversation_id, history comes from the request.
@@ -219,7 +227,6 @@ async def chat(request: ChatRequest):
     database.add_message(request.conversation_id, "user", request.message.strip())
     database.add_message(request.conversation_id, "assistant", result["reply"])
     return result
-
 
 
 class TaskCreate(BaseModel):
