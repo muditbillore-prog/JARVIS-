@@ -14,6 +14,7 @@ from services.actions import ALLOWED_SITES, clean_name, open_site
 from services.memory_phrases import extract_memory_request
 from services.media import play_on_youtube
 from services.task_phrases import extract_task_request
+from services.task_questions import describe_tasks, is_task_question
 from services.folders import open_folder_request
 from services.file_ops import handle_file_request
 from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
@@ -191,6 +192,9 @@ async def answer(message: str, history: list[dict]) -> dict:
     folder_message = open_folder_request(text)
     if folder_message:
         return local_reply(folder_message, "action")
+
+    if is_task_question(text):
+        return local_reply(describe_tasks(database.list_tasks()), "tasks")
 
     task_title = extract_task_request(text)
     if task_title:
