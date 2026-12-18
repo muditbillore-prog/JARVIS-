@@ -17,6 +17,9 @@ from services.task_phrases import extract_task_request
 from services.folders import open_folder_request
 from services.file_ops import handle_file_request
 from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
+from services.memory_suggestions import INSTRUCTIONS as SUGGEST_INSTRUCTIONS
+from services.memory_suggestions import build_prompt as build_suggestion_prompt
+from services.memory_suggestions import parse_suggestions
 
 app = FastAPI(
     title="JARVIS API",
@@ -311,6 +314,28 @@ async def new_memory(request: MemoryCreate):
     if len(database.list_memories()) >= MAX_MEMORIES:
         raise HTTPException(status_code=409, detail="Memory is full. Delete something first.")
     return database.add_memory(content)
+
+
+class SuggestionRequest(BaseModel):
+    conversation_id: str = Field(min_length=1, max_length=64)
+
+
+@app.post("/api/memory-suggestions")
+async def memory_suggestions(request: SuggestionRequest):
+    """Suggest facts to remember. Nothing is saved until the user approves."""
+    if not database.conversation_exists(request.conversation_id):
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+
+    messages = database.get_messages(request.conversation_id)
+    saved = [item["content"] for item in database.list_memories()]
+    result = await generate_response(
+        build_suggestion_prompt(messages, saved),
+        None,
+        None,
+        instructions=SUGGEST_INSTRUCTIONS,
+        max_tokens=300,
+    )
+    return {"suggestions": parse_suggestions(result.get("reply", ""), saved)}
 
 
 @app.get("/api/models")
