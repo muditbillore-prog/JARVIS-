@@ -857,7 +857,7 @@ function App() {
                               {activePage === 'Settings' && <SettingsPage />}
                               {activePage === 'Activity' && <ActivityPage />}
                               {activePage === 'AI Models' && <ModelsPage />}
-                              {activePage === 'Memory' && <MemoryPage />}
+                              {activePage === 'Memory' && <MemoryPage conversationId={activeConversationId} />}
                               {activePage === 'Coding Agent' && <CodingPage />}
                               {activePage === 'My Workspace' && <WorkspacePage />}
                               {activePage === 'Voice Assistant' && (
