@@ -39,6 +39,7 @@ import './App.css'
 import FormattedText from "./FormattedText";
 import { useSpeechInput } from './useSpeechInput'
 import { useSpeechOutput } from './useSpeechOutput'
+import { useClapStart } from './useClapStart'
 import VoiceControls from './VoiceControls'
 import TasksPage from './TasksPage'
 import VoicePage from './VoicePage'
@@ -134,10 +135,33 @@ function App() {
   >('checking')
 
       const speech = useSpeechOutput()
+    const [autoSend] = useState(() => {
+    try {
+      return localStorage.getItem('jarvis.autoSend') === 'on'
+    } catch {
+      return false
+    }
+  })
   const { isListening, speechError, toggleListening } = useSpeechInput(
-    (text) => setPrompt((previous) => (previous ? `${previous} ${text}` : text)),
-    speech.language
+    (text) => {
+      // With auto-send on, the spoken text is sent directly instead of waiting in the box.
+      if (!autoSend) setPrompt((previous) => (previous ? `${previous} ${text}` : text))
+    },
+    speech.language,
+    { onFinished: autoSend ? (text) => void handleSubmit(undefined, text) : undefined }
   )
+  
+    const [clapStart] = useState(() => {
+    try {
+      return localStorage.getItem('jarvis.clapStart') === 'on'
+    } catch {
+      return false
+    }
+  })
+  const { clapError } = useClapStart(clapStart && !isListening, () => {
+    if (isListening || window.speechSynthesis?.speaking) return
+    toggleListening()
+  })
 
   const activeConversation =
     conversations.find((conversation) => conversation.id === activeConversationId) ?? null
@@ -268,10 +292,10 @@ function App() {
     }
   }
 
-    const handleSubmit = async (event?: React.FormEvent<HTMLFormElement>) => {
+      const handleSubmit = async (event?: React.FormEvent<HTMLFormElement>, spokenText?: string) => {
     event?.preventDefault()
 
-    const message = prompt.trim()
+    const message = (spokenText ?? prompt).trim()
 
     if (!message || isSending) return
 
@@ -864,7 +888,7 @@ function App() {
             <VoicePage
               isListening={isListening}
               isSending={isSending}
-              speechError={speechError}
+              speechError={speechError || clapError}
               chatError={chatError}
               toggleListening={toggleListening}
               speech={speech}

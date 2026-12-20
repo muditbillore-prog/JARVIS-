@@ -19,6 +19,11 @@ type Recognition = {
 
 type RecognitionConstructor = new () => Recognition
 
+// Stop listening this long after the last word is heard (milliseconds).
+const SILENCE_STOP_MS = 1500
+// Stop listening if nothing is heard at all for this long (milliseconds).
+const NOTHING_HEARD_STOP_MS = 8000
+
 function getRecognitionConstructor(): RecognitionConstructor | undefined {
   const browser = window as unknown as {
     SpeechRecognition?: RecognitionConstructor
@@ -27,13 +32,44 @@ function getRecognitionConstructor(): RecognitionConstructor | undefined {
   return browser.SpeechRecognition ?? browser.webkitSpeechRecognition
 }
 
-export function useSpeechInput(onText: (text: string) => void, language = 'en-IN') {
+type Options = {
+  // Called after listening ends, with everything that was heard (only if something was heard).
+  onFinished?: (text: string) => void
+}
+
+export function useSpeechInput(
+  onText: (text: string) => void,
+  language = 'en-IN',
+  options: Options = {}
+) {
   const [isListening, setIsListening] = useState(false)
   const [speechError, setSpeechError] = useState('')
   const recognitionRef = useRef<Recognition | null>(null)
+  const timerRef = useRef<number | undefined>(undefined)
+
+  // Always use the newest callbacks, even though listening started earlier.
+  const onTextRef = useRef(onText)
+  const onFinishedRef = useRef(options.onFinished)
+  useEffect(() => {
+    onTextRef.current = onText
+    onFinishedRef.current = options.onFinished
+  })
+
+  const clearTimer = () => {
+    if (timerRef.current !== undefined) {
+      window.clearTimeout(timerRef.current)
+      timerRef.current = undefined
+    }
+  }
 
   // Turn the microphone off if the app closes
-  useEffect(() => () => recognitionRef.current?.abort(), [])
+  useEffect(
+    () => () => {
+      clearTimer()
+      recognitionRef.current?.abort()
+    },
+    []
+  )
 
   const toggleListening = () => {
     if (recognitionRef.current) {
@@ -50,17 +86,26 @@ export function useSpeechInput(onText: (text: string) => void, language = 'en-IN
     const recognition = new SpeechRecognition()
     recognition.lang = language
     recognition.continuous = false
-    recognition.interimResults = false
+    recognition.interimResults = true
+
+    let heard = ''
+    const stopAfter = (milliseconds: number) => {
+      clearTimer()
+      timerRef.current = window.setTimeout(() => recognition.stop(), milliseconds)
+    }
 
     recognition.onresult = (event) => {
-      const text = Array.from(event.results)
+      heard = Array.from(event.results)
         .map((result) => result[0].transcript)
         .join(' ')
         .trim()
-      if (text) onText(text)
+      // Every new word restarts the silence countdown.
+      stopAfter(SILENCE_STOP_MS)
     }
 
     recognition.onerror = (event) => {
+      // "no-speech" and "aborted" are normal ways to end, not problems.
+      if (event.error === 'no-speech' || event.error === 'aborted') return
       setSpeechError(
         event.error === 'not-allowed'
           ? 'Microphone access is blocked. Allow it in your browser settings.'
@@ -69,14 +114,20 @@ export function useSpeechInput(onText: (text: string) => void, language = 'en-IN
     }
 
     recognition.onend = () => {
+      clearTimer()
       recognitionRef.current = null
       setIsListening(false)
+      if (heard) {
+        onTextRef.current(heard)
+        onFinishedRef.current?.(heard)
+      }
     }
 
     setSpeechError('')
     recognitionRef.current = recognition
     recognition.start()
     setIsListening(true)
+    stopAfter(NOTHING_HEARD_STOP_MS)
   }
 
   return { isListening, speechError, toggleListening }
