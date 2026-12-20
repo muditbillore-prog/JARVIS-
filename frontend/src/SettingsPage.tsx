@@ -41,12 +41,28 @@ const row = { display: 'flex', justifyContent: 'space-between', alignItems: 'cen
 export default function SettingsPage() {
   const [readAloud, setReadAloud] = useState(read('jarvis.readAloud', 'off') === 'on')
   const [language, setLanguage] = useState(read('jarvis.language', 'en-IN'))
+  const [clapStart, setClapStart] = useState(read('jarvis.clapStart', 'off') === 'on')
+  const [autoSend, setAutoSend] = useState(read('jarvis.autoSend', 'off') === 'on')
   const [message, setMessage] = useState('')
 
   function toggleReadAloud() {
     const next = !readAloud
     setReadAloud(next)
     save('jarvis.readAloud', next ? 'on' : 'off')
+    setMessage('Saved. Reload the page to apply.')
+  }
+
+  function toggleClapStart() {
+    const next = !clapStart
+    setClapStart(next)
+    save('jarvis.clapStart', next ? 'on' : 'off')
+    setMessage('Saved. Reload the page to apply.')
+  }
+
+  function toggleAutoSend() {
+    const next = !autoSend
+    setAutoSend(next)
+    save('jarvis.autoSend', next ? 'on' : 'off')
     setMessage('Saved. Reload the page to apply.')
   }
 
@@ -90,6 +106,22 @@ export default function SettingsPage() {
             <option value="hi-IN">Hindi</option>
           </select>
         </div>
+        <div style={row}>
+          <span>Clap twice to start the mic</span>
+          <button style={control} onClick={toggleClapStart}>
+            {clapStart ? 'On' : 'Off'}
+          </button>
+        </div>
+        <div style={row}>
+          <span>Send automatically after speaking</span>
+          <button style={control} onClick={toggleAutoSend}>
+            {autoSend ? 'On' : 'Off'}
+          </button>
+        </div>
+        <p style={{ fontSize: 13, opacity: 0.7, margin: '4px 0 0' }}>
+          When on, this tab listens to the microphone volume only (nothing is recorded) and
+          starts voice input after a double clap. Keep the JARVIS tab open.
+        </p>
       </div>
 
       <div style={card}>
