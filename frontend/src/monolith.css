@@ -430,3 +430,17 @@ html, body, #root {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 }
+/* ===== History panel: opens over the Ask JARVIS page when History is clicked ===== */
+body.history-open .conversation-sidebar {
+  display: flex !important;
+  flex-direction: column;
+  position: fixed;
+  top: 90px;
+  bottom: 24px;
+  right: calc(max(400px, 36vw) + 32px);
+  width: 300px;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.88) !important;
+  backdrop-filter: blur(14px);
+  overflow-y: auto;
+}

@@ -129,6 +129,13 @@ function App() {
 
   const [isSending, setIsSending] = useState(false)
   const [chatError, setChatError] = useState('')
+    const [showHistory, setShowHistory] = useState(false)
+
+  // Lets the CSS show the old-chats panel while History is open.
+  useEffect(() => {
+    document.body.classList.toggle('history-open', showHistory)
+    return () => document.body.classList.remove('history-open')
+  }, [showHistory])
 
   const [backendStatus, setBackendStatus] = useState<
     'checking' | 'online' | 'offline'
@@ -739,14 +746,14 @@ function App() {
                   </div>
                   <button
                     className="icon-button"
-                    onClick={() => handleNavigation('Command Centre')}
+                    onClick={() => setShowHistory(false)}
                     aria-label="Close conversation panel"
                   >
                     <PanelLeftClose size={18} />
                   </button>
                 </div>
 
-                <button className="new-chat-button" onClick={handleNewChat}>
+                <button className="new-chat-button" onClick={() => { handleNewChat(); setShowHistory(false) }}>
                   <Plus size={18} />
                   New conversation
                 </button>
@@ -765,7 +772,7 @@ function App() {
                           className={`conversation-item ${
                             activeConversationId === conversation.id ? 'active' : ''
                           }`}
-                          onClick={() => handleSelectConversation(conversation.id)}
+                          onClick={() => { handleSelectConversation(conversation.id); setShowHistory(false) }}
                         >
                           <MessageSquare size={16} />
                           <span>{conversation.title}</span>
@@ -790,7 +797,22 @@ function App() {
                     <span className="eyebrow">JARVIS INTELLIGENCE</span>
                     <h2>{activeConversation?.title ?? 'Ask JARVIS'}</h2>
                   </div>
-                  <span className="chat-provider-label">GEMINI</span>
+                                    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                    <span className="chat-provider-label">GEMINI</span>
+                    <button
+                      onClick={() => setShowHistory((open) => !open)}
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.08)',
+                        border: '1px solid rgba(255, 255, 255, 0.3)',
+                        borderRadius: 8,
+                        color: 'white',
+                        padding: '4px 12px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                                            History
+                    </button>
+                  </div>
                 </div>
 
                 <div className="assistant-messages">
