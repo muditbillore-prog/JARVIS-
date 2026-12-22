@@ -142,7 +142,8 @@ function App() {
   >('checking')
 
       const speech = useSpeechOutput()
-    const [autoSend] = useState(() => {
+     const [debugNote, setDebugNote] = useState('')
+  const [autoSend] = useState(() => {
     try {
       return localStorage.getItem('jarvis.autoSend') === 'on'
     } catch {
@@ -151,6 +152,7 @@ function App() {
   })
   const { isListening, speechError, toggleListening } = useSpeechInput(
     (text) => {
+            setDebugNote(`Heard: "${text}"`)
       // With auto-send on, the spoken text is sent directly instead of waiting in the box.
       if (!autoSend) setPrompt((previous) => (previous ? `${previous} ${text}` : text))
     },
@@ -910,7 +912,7 @@ function App() {
             <VoicePage
               isListening={isListening}
               isSending={isSending}
-              speechError={speechError || clapError}
+              speechError={speechError || clapError || debugNote}
               chatError={chatError}
               toggleListening={toggleListening}
               speech={speech}
