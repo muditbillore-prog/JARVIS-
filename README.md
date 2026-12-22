@@ -34,7 +34,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Read replies aloud (optional) with English and Hindi voices; with Edge's online voices, the reply text is sent to Microsoft to create the audio
 - A Voice Assistant page with a big mic button, a text box and the read-aloud controls in one place
 - Settings let you choose whether read-aloud is on when JARVIS starts, and the default voice language
-- Clap to start (optional, off by default): turn it on in Settings, then clap twice to start voice input. The page only measures microphone volume to detect the claps and records nothing. Voice input now also stops by itself after you stop speaking
+- Optional voice helpers in Settings (off by default): clap twice to start voice input, and send automatically after you stop speaking. The page only measures microphone volume to detect claps and records nothing. Voice input also stops by itself after you stop speaking, and the Voice Assistant page shows what the mic heard. Browser speech recognition needs an internet connection, so a slow connection makes it slower
 
 ### Memory, tasks and actions
 - Memory across chats: `/remember <fact>` saves a fact, `/memories` lists them, `/forget <number>` deletes one. You can also say or type "remember that ..." (or "yaad rakho ..."). Saved facts are stored locally and sent to Gemini with your messages, so don't save sensitive details. 
