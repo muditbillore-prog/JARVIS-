@@ -67,9 +67,21 @@ export function useSpeechOutput() {
     const replyLanguage: SpeechLanguage = /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN'
     const chosen = current.voiceNames[replyLanguage]
     const matching = synth.getVoices().filter((voice) => voice.lang === replyLanguage)
-    const voice = matching.find((item) => item.name === chosen) ?? matching[0]
+        // English: prefer a calm British male voice. Hindi: prefer a natural male voice.
+    const british =
+      replyLanguage === 'en-IN'
+        ? synth.getVoices().find((item) => item.lang === 'en-GB' && /ryan.*natural/i.test(item.name))
+        : undefined
+    const male = matching.filter((item) => /prabhat|madhur|ravi|hemant/i.test(item.name))
+    const voice =
+      matching.find((item) => item.name === chosen) ??
+      british ??
+      male.find((item) => /natural/i.test(item.name)) ??
+      male[0] ??
+      matching[0]
 
-    utterance.lang = replyLanguage
+    utterance.lang = voice?.lang ?? replyLanguage
+    utterance.rate = 1.1
     if (voice) utterance.voice = voice
 
     synth.cancel()
