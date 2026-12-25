@@ -1,4 +1,23 @@
 import webbrowser
+import re
+import webbrowser
+
+
+# "open my youtube", "WhatsApp.", "jarvis open gmail please", "youtube kholo"
+SITE_PATTERN = re.compile(
+    r"^(?:(?:hey\s+)?jarvis[\s,]+)?(?:please\s+)?(?:open\s+(?:my\s+|the\s+)?)?"
+    r"(.+?)(?:\s+web)?(?:\s+(?:please|kholo|khol\s+do))?$",
+    re.IGNORECASE,
+)
+
+
+def site_request(text: str) -> str | None:
+    """Return the approved site the message asks for, or None."""
+    match = SITE_PATTERN.match(text.strip().rstrip(".!?।"))
+    if not match:
+        return None
+    name = clean_name(match.group(1))
+    return name if name in ALLOWED_SITES else None
 
 # JARVIS can only open the sites in this list. Nothing else is ever opened.
 ALLOWED_SITES = {

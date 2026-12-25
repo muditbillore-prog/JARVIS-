@@ -11,6 +11,7 @@ from services.chat_service import generate_response
 from services import chat_service
 from services.git_service import get_git_status
 from services.actions import ALLOWED_SITES, clean_name, open_site
+from services.actions import ALLOWED_SITES, clean_name, open_site, site_request
 from services.memory_phrases import extract_memory_request
 from services.media import play_on_youtube
 from services.task_phrases import extract_task_request
@@ -183,8 +184,12 @@ async def answer(message: str, history: list[dict]) -> dict:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    if command == "/open" or (command == "open" and clean_name(argument) in ALLOWED_SITES):
-        return local_reply(open_site(argument), "action")
+    if command == "/open":
+     return local_reply(open_site(argument), "action")
+
+    site = site_request(text)
+    if site:
+        return local_reply(open_site(site), "action")
 
     file_message = handle_file_request(text)
     if file_message:
