@@ -43,6 +43,7 @@ export default function SettingsPage() {
   const [language, setLanguage] = useState(read('jarvis.language', 'en-IN'))
   const [clapStart, setClapStart] = useState(read('jarvis.clapStart', 'off') === 'on')
   const [autoSend, setAutoSend] = useState(read('jarvis.autoSend', 'off') === 'on')
+  const [wakeWord, setWakeWord] = useState(read('jarvis.wakeWord', 'off') === 'on')
   const [message, setMessage] = useState('')
 
   function toggleReadAloud() {
@@ -51,7 +52,12 @@ export default function SettingsPage() {
     save('jarvis.readAloud', next ? 'on' : 'off')
     setMessage('Saved. Reload the page to apply.')
   }
-
+    function toggleWakeWord() {
+    const next = !wakeWord
+    setWakeWord(next)
+    save('jarvis.wakeWord', next ? 'on' : 'off')
+    setMessage('Saved. Reload the page to apply.')
+  }
   function toggleClapStart() {
     const next = !clapStart
     setClapStart(next)
@@ -105,6 +111,12 @@ export default function SettingsPage() {
             <option value="en-IN">English</option>
             <option value="hi-IN">Hindi</option>
           </select>
+        </div>
+                <div style={row}>
+          <span>Wake word "Jarvis"</span>
+          <button style={control} onClick={toggleWakeWord}>
+            {wakeWord ? 'On' : 'Off'}
+          </button>
         </div>
         <div style={row}>
           <span>Clap twice to start the mic</span>

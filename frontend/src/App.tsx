@@ -40,6 +40,7 @@ import FormattedText from "./FormattedText";
 import { useSpeechInput } from './useSpeechInput'
 import { useSpeechOutput } from './useSpeechOutput'
 import { useClapStart } from './useClapStart'
+import { useWakeWord } from './useWakeWord'
 import VoiceControls from './VoiceControls'
 import TasksPage from './TasksPage'
 import VoicePage from './VoicePage'
@@ -171,6 +172,14 @@ function App() {
     if (isListening || window.speechSynthesis?.speaking) return
     toggleListening()
   })
+    const [wakeWord] = useState(() => {
+    try {
+      return localStorage.getItem('jarvis.wakeWord') === 'on'
+    } catch {
+      return false
+    }
+  })
+  useWakeWord(wakeWord, isListening || isSending, toggleListening)
 
   const activeConversation =
     conversations.find((conversation) => conversation.id === activeConversationId) ?? null
