@@ -45,7 +45,18 @@ def _open_in_explorer(path: Path) -> None:
 def open_folder_request(text: str) -> str | None:
     """Open an approved folder. Returns None if the text is not a folder request."""
     cleaned = unicodedata.normalize("NFC", text.strip()).rstrip(".!?।")
-    match = PATTERN.match(cleaned) or HINDI_PATTERN.match(cleaned)
+        # Drop endings such as "from local disk T" or "in D drive"
+    cleaned = re.sub(
+        r"\s+(?:from|in|on)\s+(?:the\s+)?(?:(?:local\s+)?(?:disk|drive)\s+[a-z]:?|[a-z]\s+drive)$",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    match = (
+        PATTERN.match(cleaned)
+        or HINDI_PATTERN.match(cleaned)
+        or re.match(r"^(.+?)\s+folder$", cleaned, re.IGNORECASE)
+    )
     if not match:
         return None
 
