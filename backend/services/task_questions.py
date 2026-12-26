@@ -8,11 +8,14 @@ import unicodedata
 MAX_LISTED = 10
 
 ENGLISH = re.compile(
-    r"^(?:"
-    r"what\s+(?:are|is)\s+my\s+(?:pending\s+|open\s+)?tasks?"
-    r"|(?:show|list|tell)\s+(?:me\s+)?my\s+(?:pending\s+|open\s+)?tasks?"
-    r"|do\s+i\s+have\s+any\s+(?:pending\s+|open\s+)?tasks?"
-    r"|my\s+(?:pending\s+|open\s+)?tasks?"
+    r"^(?:(?:hey\s+)?jarvis[\s,]+)?(?:please\s+)?(?:(?:can|could)\s+you\s+)?"
+    r"(?:"
+    r"what\s+(?:are|is)\s+(?:my|our)\s+(?:pending\s+|open\s+)?tasks?"
+    r"|(?:show|list|tell|read)\s+(?:me\s+)?(?:my|our|the)\s+(?:pending\s+|open\s+)?tasks?"
+    r"|what(?:\s+(?:have|did))?\s+(?:we|i)\s+(?:save|saved|have)\s+in\s+(?:my|our|the)\s+tasks?"
+    r"|what(?:'s|\s+is)\s+in\s+(?:my|our|the)\s+tasks?"
+    r"|do\s+(?:i|we)\s+have\s+any\s+(?:pending\s+|open\s+)?tasks?"
+    r"|(?:my|our)\s+(?:pending\s+|open\s+)?tasks?"
     r")$",
     re.IGNORECASE,
 )
