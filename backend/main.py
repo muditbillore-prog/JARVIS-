@@ -18,6 +18,7 @@ from services.task_phrases import extract_task_request
 from services.task_questions import describe_tasks, is_task_question
 from services.chat_search import parse_search_request, search_chats
 from services.folders import open_folder_request
+from services.web_search import build_web_prompt, search_web, web_query
 from services.file_ops import handle_file_request
 from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
 from services.memory_suggestions import INSTRUCTIONS as SUGGEST_INSTRUCTIONS
@@ -226,6 +227,13 @@ async def answer(message: str, history: list[dict]) -> dict:
 
     if command in ("/remember", "/memories", "/forget"):
         return handle_memory_command(command, argument)
+
+    query = web_query(text)
+    if query:
+        results = await search_web(query)
+        if results is None:
+            return local_reply("I could not search the web just now, Sir.", "web")
+        message = build_web_prompt(message, results)
 
     return await generate_response(message, history, database.list_memories())
 
