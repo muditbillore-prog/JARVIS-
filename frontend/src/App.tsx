@@ -152,10 +152,13 @@ function App() {
     }
   })
    const voiceTurn = useRef(false) // true when the last message was spoken
+     const chatting = useRef(false) // true while a spoken conversation is open
+  const silentRounds = useRef(0)
   const { isListening, speechError, toggleListening } = useSpeechInput(
     (text) => {
             setDebugNote(`Heard: "${text}"`)
                   voiceTurn.current = true
+                        silentRounds.current = 0
       // With auto-send on, the spoken text is sent directly instead of waiting in the box.
       if (!autoSend) setPrompt((previous) => (previous ? `${previous} ${text}` : text))
     },
@@ -182,7 +185,7 @@ function App() {
     }
   })
   useWakeWord(wakeWord, isListening || isSending, toggleListening)
-    // Conversation mode: open the mic again after a spoken reply
+    // Conversation mode: keep the mic coming back until "bye", "stop" or long silence
   useEffect(() => {
     const listenAgain = () => {
       window.setTimeout(() => {
@@ -194,11 +197,33 @@ function App() {
         }
         if (!on || !voiceTurn.current || isListening || window.speechSynthesis.speaking) return
         voiceTurn.current = false
+        chatting.current = true
         toggleListening()
       }, 400)
     }
+    const stayOpen = () => {
+      if (!chatting.current) return
+      silentRounds.current += 1
+      if (silentRounds.current >= 6) {
+        chatting.current = false
+        return
+      }
+      window.setTimeout(() => {
+        if (chatting.current && !window.speechSynthesis.speaking) toggleListening()
+      }, 400)
+    }
+    const end = () => {
+      chatting.current = false
+      voiceTurn.current = false
+    }
     window.addEventListener('jarvis:spoke', listenAgain)
-    return () => window.removeEventListener('jarvis:spoke', listenAgain)
+    window.addEventListener('jarvis:silent', stayOpen)
+    window.addEventListener('jarvis:stop', end)
+    return () => {
+      window.removeEventListener('jarvis:spoke', listenAgain)
+      window.removeEventListener('jarvis:silent', stayOpen)
+      window.removeEventListener('jarvis:stop', end)
+    }
   })
 
   const activeConversation =

@@ -23,6 +23,9 @@ type RecognitionConstructor = new () => Recognition
 const SILENCE_STOP_MS = 1500
 // Stop listening if nothing is heard at all for this long (milliseconds).
 const NOTHING_HEARD_STOP_MS = 8000
+// Saying only one of these ends a conversation
+const STOP_WORDS =
+  /^(?:ok(?:ay)?\s+)?(?:bye(?:\s+bye)?|goodbye|stop(?:\s+listening)?|that'?s all|bas|बस)(?:\s+jarvis)?[.!?]?$/i
 
 function getRecognitionConstructor(): RecognitionConstructor | undefined {
   const browser = window as unknown as {
@@ -72,7 +75,8 @@ export function useSpeechInput(
   )
 
   const toggleListening = () => {
-    if (recognitionRef.current) {
+        if (recognitionRef.current) {
+      window.dispatchEvent(new Event('jarvis:stop'))
       recognitionRef.current.stop()
       return
     }
@@ -117,9 +121,13 @@ export function useSpeechInput(
       clearTimer()
       recognitionRef.current = null
       setIsListening(false)
-      if (heard) {
+            if (STOP_WORDS.test(heard)) {
+        window.dispatchEvent(new Event('jarvis:stop'))
+      } else if (heard) {
         onTextRef.current(heard)
         onFinishedRef.current?.(heard)
+      } else {
+        window.dispatchEvent(new Event('jarvis:silent'))
       }
     }
 
