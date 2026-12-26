@@ -80,6 +80,13 @@ def build_contents(history: list[dict] | None, message: str) -> list[dict]:
     contents.append({"role": "user", "parts": [{"text": message}]})
     return contents
 
+def current_time_note() -> str:
+    """Tell the AI the date and time on this computer."""
+    now = datetime.now().astimezone()
+    return (
+        f"\nThe current date and time for the user is {now:%A, %d %B %Y, %I:%M %p}. "
+        "Use it for questions about the time, date or day."
+    )
 def build_instructions(memories: list[dict] | None) -> str:
     """Add the facts the user asked JARVIS to remember."""
     if not memories:
@@ -132,7 +139,7 @@ async def generate_response(
         )
 
     payload = {
-                "system_instruction": {"parts": [{"text": instructions or build_instructions(memories)}]},
+                        "system_instruction": {"parts": [{"text": instructions or build_instructions(memories) + current_time_note()}]},
         "contents": build_contents(history, cleaned_message),
                 "generationConfig": {"maxOutputTokens": max_tokens},
     }
