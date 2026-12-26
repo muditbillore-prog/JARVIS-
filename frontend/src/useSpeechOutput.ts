@@ -82,6 +82,8 @@ export function useSpeechOutput() {
 
     utterance.lang = voice?.lang ?? replyLanguage
     utterance.rate = 1.1
+        // Tell the app when JARVIS has finished speaking
+    utterance.onend = () => window.dispatchEvent(new Event('jarvis:spoke'))
     if (voice) utterance.voice = voice
 
     synth.cancel()

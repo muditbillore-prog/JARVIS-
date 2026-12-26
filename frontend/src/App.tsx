@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect,useRef, useState } from 'react'
 import JarvisScene from './JarvisScene.tsx'
 import type { AiState } from './JarvisScene.tsx'
 import {
@@ -151,9 +151,11 @@ function App() {
       return false
     }
   })
+   const voiceTurn = useRef(false) // true when the last message was spoken
   const { isListening, speechError, toggleListening } = useSpeechInput(
     (text) => {
             setDebugNote(`Heard: "${text}"`)
+                  voiceTurn.current = true
       // With auto-send on, the spoken text is sent directly instead of waiting in the box.
       if (!autoSend) setPrompt((previous) => (previous ? `${previous} ${text}` : text))
     },
@@ -180,6 +182,24 @@ function App() {
     }
   })
   useWakeWord(wakeWord, isListening || isSending, toggleListening)
+    // Conversation mode: open the mic again after a spoken reply
+  useEffect(() => {
+    const listenAgain = () => {
+      window.setTimeout(() => {
+        let on = false
+        try {
+          on = localStorage.getItem('jarvis.conversation') === 'on'
+        } catch {
+          on = false
+        }
+        if (!on || !voiceTurn.current || isListening || window.speechSynthesis.speaking) return
+        voiceTurn.current = false
+        toggleListening()
+      }, 400)
+    }
+    window.addEventListener('jarvis:spoke', listenAgain)
+    return () => window.removeEventListener('jarvis:spoke', listenAgain)
+  })
 
   const activeConversation =
     conversations.find((conversation) => conversation.id === activeConversationId) ?? null

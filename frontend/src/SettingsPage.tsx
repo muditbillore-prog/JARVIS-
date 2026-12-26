@@ -44,6 +44,7 @@ export default function SettingsPage() {
   const [clapStart, setClapStart] = useState(read('jarvis.clapStart', 'off') === 'on')
   const [autoSend, setAutoSend] = useState(read('jarvis.autoSend', 'off') === 'on')
   const [wakeWord, setWakeWord] = useState(read('jarvis.wakeWord', 'off') === 'on')
+  const [conversation, setConversation] = useState(read('jarvis.conversation', 'off') === 'on')
   const [message, setMessage] = useState('')
 
   function toggleReadAloud() {
@@ -51,6 +52,12 @@ export default function SettingsPage() {
     setReadAloud(next)
     save('jarvis.readAloud', next ? 'on' : 'off')
     setMessage('Saved. Reload the page to apply.')
+  }
+    function toggleConversation() {
+    const next = !conversation
+    setConversation(next)
+    save('jarvis.conversation', next ? 'on' : 'off')
+    setMessage('Saved.')
   }
     function toggleWakeWord() {
     const next = !wakeWord
@@ -111,6 +118,12 @@ export default function SettingsPage() {
             <option value="en-IN">English</option>
             <option value="hi-IN">Hindi</option>
           </select>
+        </div>
+                <div style={row}>
+          <span>Conversation mode</span>
+          <button style={control} onClick={toggleConversation}>
+            {conversation ? 'On' : 'Off'}
+          </button>
         </div>
                 <div style={row}>
           <span>Wake word "Jarvis"</span>
