@@ -26,5 +26,4 @@ dist/
 .env
 .env.*
 !.env.example
-"@ | Add-Content .gitignore
 *.db
