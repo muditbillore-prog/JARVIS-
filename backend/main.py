@@ -23,6 +23,12 @@ from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
 from services.memory_suggestions import INSTRUCTIONS as SUGGEST_INSTRUCTIONS
 from services.memory_suggestions import build_prompt as build_suggestion_prompt
 from services.file_search import find_files_request
+from services.email_draft import (
+    EMAIL_INSTRUCTIONS,
+    build_email_prompt,
+    is_email_request,
+    open_email_draft,
+)
 from services.memory_suggestions import parse_suggestions
 
 app = FastAPI(
@@ -203,6 +209,16 @@ async def answer(message: str, history: list[dict]) -> dict:
     found_message = find_files_request(text)
     if found_message:
         return local_reply(found_message, "action")
+
+    if is_email_request(text):
+        result = await generate_response(
+            build_email_prompt(text, database.list_memories()),
+            None,
+            None,
+            instructions=EMAIL_INSTRUCTIONS,
+            max_tokens=1000,
+        )
+        return local_reply(open_email_draft(text, result["reply"]), "email")
 
     search_query = parse_search_request(text)
     if search_query:
