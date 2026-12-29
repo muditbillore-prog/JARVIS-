@@ -43,6 +43,58 @@ def web_query(text: str) -> str | None:
     return None
 
 
+_FOLLOW_UP = re.compile(
+    r"^(?:(?:hey\s+)?jarvis[\s,]+)?(?:and|what\s+about|how\s+about|aur)\s+"
+    r"(?:(?:in|for|of|the)\s+)?(.+?)(?:\s+(?:ka|ki|ke))?$",
+    re.IGNORECASE,
+)
+# "and thanks" or "what about you" are not things to search for.
+_NOT_TOPICS = {"you", "me", "thanks", "thank", "bye", "stop", "ok", "okay", "then", "now", "that", "this", "it", "why", "how", "batao", "aap", "kya"}
+
+
+def _follow_up_topic(text: str) -> str | None:
+    match = _FOLLOW_UP.match(text.strip().rstrip(".!?।"))
+    if not match:
+        return None
+    topic = match.group(1).strip()
+    words = topic.lower().split()
+    if len(words) > 4 or _NOT_TOPICS.intersection(words):
+        return None
+    return topic
+
+
+def _swap(previous: str, topic: str) -> str:
+    """Put the new topic into the earlier search."""
+    item = re.search(rf"\b{_ITEMS}\b", previous, re.IGNORECASE)
+    if item and re.fullmatch(_ITEMS, topic, re.IGNORECASE):
+        return previous[: item.start()] + topic + previous[item.end() :]
+    if re.search(r"\bweather\b.*\bin\s+", previous, re.IGNORECASE):
+        return re.sub(r"\bin\s+.*$", f"in {topic}", previous, flags=re.IGNORECASE)
+    return f"{previous}, now for {topic}"
+
+
+def follow_up_query(text: str, history: list[dict]) -> str | None:
+    """Turn "and silver?" into a full search, if the last question was a search."""
+    topic = _follow_up_topic(text)
+    if topic is None:
+        return None
+
+    asked = [item["content"] for item in history if item["role"] == "user"]
+    # Walk back over earlier follow-ups to the question that started them.
+    topics = []
+    for earlier in reversed(asked[-5:]):
+        query = web_query(earlier)
+        if query:
+            for later in reversed(topics):
+                query = _swap(query, later)
+            return _swap(query, topic)
+        earlier_topic = _follow_up_topic(earlier)
+        if earlier_topic is None:
+            return None
+        topics.append(earlier_topic)
+    return None
+
+
 async def search_web(query: str) -> list[dict] | None:
     """Return a few search results, or None if the search failed."""
     key = os.getenv("TAVILY_API_KEY", "").strip()
