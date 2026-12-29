@@ -44,6 +44,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Questions about things like gold rates, weather or news are searched on the web through [Tavily](https://tavily.com), and the answer names the website used
 - You can also ask directly: "search for ...", "look up ...", "research ...", "... search karo" or `/web ...`
 - Short follow-ups work: after "gold rate today", ask "and silver?" or "aur chandi?"
+- For prices, weather and news, pages from the past week are searched first, and the answer is asked to give the date. Sources can still be wrong or disagree
 - Needs a free Tavily key. The search words go to Tavily, and the results go to Gemini
 
 ### Email drafts
@@ -79,7 +80,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
 
 ### Quality
-- 147 automated tests; the AI is faked in the tests, so they need no API key
+- 151 automated tests; the AI is faked in the tests, so they need no API key
 
 ## Architecture
 

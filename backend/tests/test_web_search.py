@@ -1,4 +1,8 @@
-from services.web_search import build_web_prompt, web_query, follow_up_query
+import asyncio
+
+import httpx
+
+from services.web_search import build_web_prompt, web_query, follow_up_query, search_web
 
 
 def test_live_questions_are_searched():
@@ -37,4 +41,42 @@ def test_no_follow_up_without_an_earlier_search():
 
 def test_small_talk_is_not_searched():
     for text in ("what about you", "and thanks", "and why is that"):
+        assert follow_up_query(text, _asked("gold rate today")) is None
+
+
+def _fake_tavily(monkeypatch, answers):
+    """Replace the internet with a list of prepared answers and record the requests."""
+    sent = []
+
+    async def fake_post(self, url, headers=None, json=None):
+        sent.append(json)
+        return httpx.Response(
+            200, json={"results": answers.pop(0)}, request=httpx.Request("POST", url)
+        )
+
+    monkeypatch.setenv("TAVILY_API_KEY", "test-key")
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+    return sent
+
+
+def test_prices_ask_for_recent_pages_then_fall_back(monkeypatch):
+    sent = _fake_tavily(monkeypatch, [[], [{"content": "x"}]])
+    assert asyncio.run(search_web("gold rate today"))
+    assert sent[0]["time_range"] == "week"
+    assert "time_range" not in sent[1]
+
+
+def test_other_searches_are_not_limited_by_date(monkeypatch):
+    sent = _fake_tavily(monkeypatch, [[{"content": "x"}]])
+    assert asyncio.run(search_web("who invented the telephone"))
+    assert "time_range" not in sent[0]
+
+
+def test_a_bare_place_is_a_follow_up():
+    history = _asked("gold rate today in India")
+    assert follow_up_query("in indore", history) == "gold rate today in indore"
+
+
+def test_asking_about_the_reply_is_not_searched():
+    for text in ("in short", "in hindi", "in simple words"):
         assert follow_up_query(text, _asked("gold rate today")) is None
