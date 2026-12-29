@@ -23,6 +23,7 @@ from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
 from services.memory_suggestions import INSTRUCTIONS as SUGGEST_INSTRUCTIONS
 from services.memory_suggestions import build_prompt as build_suggestion_prompt
 from services.file_search import find_files_request
+from services.file_summary import SUMMARY_INSTRUCTIONS, summary_request
 from services.email_draft import (
     EMAIL_INSTRUCTIONS,
     build_email_prompt,
@@ -209,6 +210,15 @@ async def answer(message: str, history: list[dict]) -> dict:
     found_message = find_files_request(text)
     if found_message:
         return local_reply(found_message, "action")
+
+    summary = summary_request(text)
+    if summary:
+        if "reply" in summary:
+            return local_reply(summary["reply"], "action")
+        result = await generate_response(
+            summary["prompt"], None, None, instructions=SUMMARY_INSTRUCTIONS, max_tokens=800
+        )
+        return local_reply(f"Summary of {summary['name']}:\n{result['reply']}", "summary")
 
     if is_email_request(text):
         result = await generate_response(

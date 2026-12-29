@@ -63,6 +63,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 ### Folders and files
 - Open a folder by voice or text: "open college folder", `/folder <name>`, or Hindi phrases like "क्रॉप एआई फ़ोल्डर खोलो"
 - Find files by name: "find my resume" or "find file readme". It shows up to 8 matches and does not read the files. The listed paths are saved in the chat, so they are sent to Gemini with later messages
+- Summarise a `.txt` or `.md` file: "summarise file notes" or "summarise readme from projects". The file text (up to 12,000 characters) is sent to Gemini. Files with names such as "password" or "key" are refused, but check what a file contains before asking
 - Copy or move a file between folders: "copy report.pdf from downloads to college". JARVIS asks first and only acts after you say yes
 - Safe by design: only folders you list in your local `.env` are used, file names with paths are refused when copying, nothing is ever deleted, and existing files are never overwritten
 - Your folder list stays in `backend/.env`, which is not committed to Git
@@ -77,7 +78,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
 
 ### Quality
-- 132 automated tests; the AI is faked in the tests, so they need no API key
+- 143 automated tests; the AI is faked in the tests, so they need no API key
 
 ## Architecture
 
@@ -111,6 +112,7 @@ JARVIS/
 |   |   +-- email_draft.py      # Email drafts opened in Gmail
 |   |   +-- folders.py          # Open approved folders
 |   |   +-- file_search.py      # Find files by name
+|   |   +-- file_summary.py     # Summarise text files
 |   |   +-- file_ops.py         # Copy or move files after confirmation
 |   +-- tests/                  # pytest tests
 |   +-- requirements.txt
@@ -206,7 +208,7 @@ python -m pytest -v
 Planned, not built yet:
 
 - A PowerPoint maker and WhatsApp message drafts
-- Reading and summarising files, and chat with your own documents
+- Summarising PDF and Word files, and chat with your own documents
 - Read-only Google Calendar
 - A review-and-approve helper for Git pushes (it will never push on its own)
 

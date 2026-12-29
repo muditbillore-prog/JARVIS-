@@ -1,4 +1,4 @@
-"""Find files by name inside the approved folders. Contents are never read."""
+"""Find files by name inside the approved folders. This module reads names only."""
 
 import os
 import re
@@ -28,7 +28,9 @@ def extract_file_query(text: str) -> str | None:
     return None
 
 
-def find_files(query: str, folders: list[Path]) -> list[Path]:
+def find_files(
+    query: str, folders: list[Path], suffixes: tuple[str, ...] = ()
+) -> list[Path]:
     words = query.lower().split()
     found: list[Path] = []
     for folder in folders:
@@ -37,6 +39,8 @@ def find_files(query: str, folders: list[Path]) -> list[Path]:
             dirs[:] = [d for d in dirs if not d.startswith(".") and d not in SKIP_DIRS]
             for name in files:
                 if name.startswith(".") or not all(word in name.lower() for word in words):
+                    continue
+                if suffixes and not name.lower().endswith(suffixes):
                     continue
                 path = Path(root) / name
                 if path not in found:
