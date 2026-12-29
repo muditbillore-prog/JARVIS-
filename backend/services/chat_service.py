@@ -185,10 +185,17 @@ async def generate_response(
     data = response.json()
 
     try:
-        reply = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-    except (KeyError, IndexError, TypeError):
-        reply = ""
-
+        candidate = data["candidates"][0]
+        # Gemini can split one answer into several parts, so join them all
+        parts = candidate["content"]["parts"]
+        reply = "".join(
+            part.get("text", "") for part in parts if not part.get("thought")
+        ).strip()
+        reason = candidate.get("finishReason", "")
+        if reason != "STOP":
+            print("JARVIS: Gemini stopped early. Reason:", reason)
+    except (KeyError, IndexError, TypeError, AttributeError):
+     reply = ""
     if not reply:
         raise HTTPException(
             status_code=502,
