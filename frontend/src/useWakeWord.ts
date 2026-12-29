@@ -51,7 +51,7 @@ export function useWakeWord(enabled: boolean, paused: boolean, onWake: () => voi
       const reply = new SpeechSynthesisUtterance('Yes, Sir')
       const voice = window.speechSynthesis
         .getVoices()
-        .find((item) => item.lang === 'en-GB' && /ryan.*natural/i.test(item.name))
+                .find((item) => /emma.*multilingual/i.test(item.name))
       reply.lang = voice?.lang ?? 'en-IN'
       if (voice) reply.voice = voice
       reply.onend = finish

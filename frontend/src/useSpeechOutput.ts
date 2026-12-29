@@ -73,8 +73,11 @@ export function useSpeechOutput() {
         ? synth.getVoices().find((item) => item.lang === 'en-GB' && /ryan.*natural/i.test(item.name))
         : undefined
     const male = matching.filter((item) => /prabhat|madhur|ravi|hemant/i.test(item.name))
+        // One multilingual voice, so Hindi and English sound the same
+    const emma = synth.getVoices().find((item) => /emma.*multilingual/i.test(item.name))
     const voice =
       matching.find((item) => item.name === chosen) ??
+      emma ??
       british ??
       male.find((item) => /natural/i.test(item.name)) ??
       male[0] ??
