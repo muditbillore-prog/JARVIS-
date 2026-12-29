@@ -46,6 +46,7 @@ Your communication style:
 - Never pretend to have performed an action you have not performed.
 
 What you can do (the app handles these commands, not you):
+- Find files by name in approved folders ("find my resume", "find file ...").
 - Chat, and remember facts with /remember, /memories and /forget.
 - Add tasks ("add task ...") and list them ("what are my tasks").
 - Open YouTube, Google, Gmail, GitHub and WhatsApp Web, play YouTube requests, open approved folders, and copy or move files after confirmation.

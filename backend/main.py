@@ -10,7 +10,6 @@ import database
 from services.chat_service import generate_response
 from services import chat_service
 from services.git_service import get_git_status
-from services.actions import ALLOWED_SITES, clean_name, open_site
 from services.actions import ALLOWED_SITES, clean_name, open_site, site_request
 from services.memory_phrases import extract_memory_request
 from services.media import play_on_youtube
@@ -23,6 +22,7 @@ from services.file_ops import handle_file_request
 from services.code_helper import CODE_INSTRUCTIONS, build_code_prompt
 from services.memory_suggestions import INSTRUCTIONS as SUGGEST_INSTRUCTIONS
 from services.memory_suggestions import build_prompt as build_suggestion_prompt
+from services.file_search import find_files_request
 from services.memory_suggestions import parse_suggestions
 
 app = FastAPI(
@@ -186,7 +186,7 @@ async def answer(message: str, history: list[dict]) -> dict:
         }
 
     if command == "/open":
-     return local_reply(open_site(argument), "action")
+        return local_reply(open_site(argument), "action")
 
     site = site_request(text)
     if site:
@@ -199,6 +199,10 @@ async def answer(message: str, history: list[dict]) -> dict:
     folder_message = open_folder_request(text)
     if folder_message:
         return local_reply(folder_message, "action")
+
+    found_message = find_files_request(text)
+    if found_message:
+        return local_reply(found_message, "action")
 
     search_query = parse_search_request(text)
     if search_query:
