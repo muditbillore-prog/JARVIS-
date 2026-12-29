@@ -4,7 +4,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 
 ![JARVIS chat screenshot](docs/screenshot.png)
 
-> **Status: actively developed.** Chat, voice, memory, tasks, a code helper and all sidebar pages are built and tested. A PowerPoint maker and WhatsApp message drafts are planned, not built yet.
+> **Status: actively developed.** Chat, voice, live web search, file search, email drafts, memory, tasks, a code helper and all sidebar pages are built. A PowerPoint maker and WhatsApp message drafts are planned, not built yet.
 
 ## Screenshots
 
@@ -24,17 +24,31 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Conversations are saved in SQLite and survive a page refresh
 - Delete any conversation with the trash icon, or clear all chats from Settings
 - Press Enter to send, Shift+Enter for a new line
-- Understands English, Hindi and Hinglish, and replies in the language you use, in a casual and friendly way
+- Understands English, Hindi and Hinglish, and replies in the language you use, in a natural and respectful tone. It also knows the current date and time
 - Automatically retries when Gemini is busy
 - Clear error messages for a missing key, no internet connection and rate limits
 - Type `/git` in the chat to see the Git status of the JARVIS folder (read-only, answered locally without calling the AI)
 
 ### Voice
-- Voice input: speak your message and check the text before sending (Chrome or Edge; the browser may send audio to its own speech service)
-- Read replies aloud (optional) with English and Hindi voices; with Edge's online voices, the reply text is sent to Microsoft to create the audio
+- Voice input: speak your message and check the text before sending, or turn on automatic sending (Chrome or Edge; the browser may send audio to its own speech service)
+- Read replies aloud (optional). In Edge, JARVIS prefers one multilingual voice for both English and Hindi. With online voices, the reply text is sent to Microsoft to create the audio
 - A Voice Assistant page with a big mic button, a text box and the read-aloud controls in one place
-- Settings let you choose whether read-aloud is on when JARVIS starts, and the default voice language
-- Optional voice helpers in Settings (off by default): clap twice to start voice input, and send automatically after you stop speaking. The page only measures microphone volume to detect claps and records nothing. Voice input also stops by itself after you stop speaking, and the Voice Assistant page shows what the mic heard. Browser speech recognition needs an internet connection, so a slow connection makes it slower
+- Optional voice helpers in Settings, all off by default:
+  - **Wake word:** say "Jarvis", it answers "Yes, Sir" and starts listening. While this is on, the browser keeps listening, and audio may go to its speech service
+  - **Conversation mode:** (needs read aloud on) after a spoken reply the mic opens again, so you can ask follow-up questions without saying "Jarvis". Say "bye" or "stop" to end it
+  - **Clap twice** to start voice input. Only microphone volume is measured for this, and nothing is recorded
+  - **Send automatically** after you stop speaking
+- Browser speech recognition needs an internet connection, so a slow connection makes it slower
+
+### Live web search
+- Questions about things like gold rates, weather or news are searched on the web through [Tavily](https://tavily.com), and the answer names the website used
+- You can also ask directly: "search for ...", "look up ...", "research ...", "... search karo" or `/web ...`
+- Needs a free Tavily key. The search words go to Tavily, and the results go to Gemini
+
+### Email drafts
+- Say or type "write a mail to HR asking for an internship". Gemini writes it and JARVIS opens it in Gmail in your default browser
+- **JARVIS never sends email.** You check the draft, attach files and press Send yourself
+- Your request and saved memories are sent to Gemini. Very long drafts are shown in the chat for you to paste
 
 ### Memory, tasks and actions
 - Memory across chats: `/remember <fact>` saves a fact, `/memories` lists them, `/forget <number>` deletes one. You can also say or type "remember that ..." (or "yaad rakho ..."). Saved facts are stored locally and sent to Gemini with your messages, so don't save sensitive details. 
@@ -46,12 +60,14 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Open approved sites by typing or saying "open youtube" (YouTube, Google, Gmail, GitHub, WhatsApp Web). Only sites on a fixed list can be opened.
 - Play music on YouTube by voice or text: "open youtube and play <song>" or "play <song> on youtube". With an optional YouTube API key the first matching video opens directly; without it, the YouTube search results open instead.
 
-### Pages
 ### Folders and files
 - Open a folder by voice or text: "open college folder", `/folder <name>`, or Hindi phrases like "क्रॉप एआई फ़ोल्डर खोलो"
+- Find files by name: "find my resume" or "find file readme". It shows up to 8 matches and does not read the files. The listed paths are saved in the chat, so they are sent to Gemini with later messages
 - Copy or move a file between folders: "copy report.pdf from downloads to college". JARVIS asks first and only acts after you say yes
-- Safe by design: only folders you list in your local `.env` are allowed, file names with paths are refused, nothing is ever deleted, and existing files are never overwritten
+- Safe by design: only folders you list in your local `.env` are used, file names with paths are refused when copying, nothing is ever deleted, and existing files are never overwritten
 - Your folder list stays in `backend/.env`, which is not committed to Git
+
+### Pages
 - **Command Centre:** quick actions and a task overview
 - **My Workspace:** the Git status of the project, your open tasks and your saved memories
 - **Coding Agent:** paste code and ask JARVIS to explain it, find bugs or suggest improvements. The code you paste is sent to Gemini, so never paste passwords or API keys.
@@ -61,7 +77,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
 
 ### Quality
-- 117 automated tests; the AI is faked in the tests, so they need no API key or internet
+- 132 automated tests; the AI is faked in the tests, so they need no API key
 
 ## Architecture
 
@@ -71,6 +87,7 @@ React + TypeScript (Vite)  --- HTTP / JSON --->  FastAPI backend
                                                     |
                                                     |-- database.py              -> SQLite (data/jarvis.db)
                                                     |-- services/chat_service.py -> Google Gemini API
+                                                    |-- services/web_search.py   -> Tavily search (optional)
                                                     '-- services/media.py        -> YouTube Data API (optional)
 ```
 
@@ -87,6 +104,14 @@ JARVIS/
 |   |   +-- media.py            # "Play on YouTube" commands
 |   |   +-- memory_phrases.py   # "Remember that ..." phrases
 |   |   +-- task_phrases.py     # "Add task ..." phrases
+|   |   +-- task_questions.py   # "What are my tasks?"
+|   |   +-- chat_search.py      # Search saved chats
+|   |   +-- memory_suggestions.py # Suggested facts for you to approve
+|   |   +-- web_search.py       # Live web answers with Tavily
+|   |   +-- email_draft.py      # Email drafts opened in Gmail
+|   |   +-- folders.py          # Open approved folders
+|   |   +-- file_search.py      # Find files by name
+|   |   +-- file_ops.py         # Copy or move files after confirmation
 |   +-- tests/                  # pytest tests
 |   +-- requirements.txt
 +-- frontend/                   # React + TypeScript (Vite, Tailwind CSS)
@@ -136,7 +161,9 @@ Copy the example settings file (you are already in the `backend` folder):
 Copy-Item .env.example .env
 ```
 
-Then open `backend/.env` and replace `your_api_key_here` with your own Gemini key.
+Then open `backend/.env` and add your own Gemini key after `GEMINI_API_KEY=`. Replace the example folders in `JARVIS_FOLDERS` with your own.
+
+Optional: for live web search, add a free key from [Tavily](https://tavily.com) after `TAVILY_API_KEY=`.
 
 Optional: to let "play <song> on youtube" open the first video directly, add a line `YOUTUBE_API_KEY=your_key` to `backend/.env`. You can create a free key by enabling the YouTube Data API v3 in Google Cloud.
 
@@ -172,14 +199,15 @@ python -m pytest -v
 
 ## Privacy
 
-`backend/.env` and the database file are listed in `.gitignore`, so they are never committed. Your messages, saved memories and any code you paste into the Coding Agent are sent to Gemini, and the free Gemini tier may use prompts to improve Google products, so avoid sending sensitive data. If you use the optional YouTube key, your search words are sent to the YouTube Data API.
+`backend/.env` and the database file are listed in `.gitignore`, so they are never committed. Your messages, saved memories and any code you paste into the Coding Agent are sent to Gemini, and the free Gemini tier may use prompts to improve Google products, so avoid sending sensitive data. Web search words are sent to Tavily. If you use the optional YouTube key, your search words are sent to the YouTube Data API.
 
 ## Roadmap
 
 Planned, not built yet:
 
 - A PowerPoint maker and WhatsApp message drafts
-- Chat with your own documents
+- Reading and summarising files, and chat with your own documents
+- Read-only Google Calendar
 - A review-and-approve helper for Git pushes (it will never push on its own)
 
 
