@@ -20,13 +20,22 @@ _LIVE = re.compile(
     re.IGNORECASE,
 )
 _HINDI = ("भाव", "कीमत", "खबर", "समाचार", "मौसम", "ताज़ा", "ताजा")
-_COMMAND = re.compile(r"^(?:/web|search (?:the )?(?:web|internet|google) for)\s+(.+)$", re.IGNORECASE)
+_COMMAND = re.compile(
+    r"^(?:(?:hey\s+)?jarvis[\s,]+)?(?:please\s+)?(?:(?:can|could)\s+you\s+)?"
+    r"(?:/web|search(?:\s+(?:the\s+)?(?:web|internet|google))?(?:\s+for)?|"
+    r"research(?:\s+(?:about|on))?|look\s+up|browse(?:\s+for)?)\s+(.+)$",
+    re.IGNORECASE,
+)
+_HINGLISH = re.compile(
+    r"^(.+?)\s+(?:ke\s+(?:baare|bare)\s+(?:mein|me)\s+)?(?:search|research)\s+karo$",
+    re.IGNORECASE,
+)
 
 
 def web_query(text: str) -> str | None:
     """Return what to search for, or None if no live information is needed."""
-    cleaned = text.strip()
-    command = _COMMAND.match(cleaned)
+    cleaned = text.strip().rstrip(".!?।")
+    command = _HINGLISH.match(cleaned) or _COMMAND.match(cleaned)
     if command:
         return command.group(1).strip()
     if _LIVE.search(cleaned) or any(word in cleaned for word in _HINDI):
