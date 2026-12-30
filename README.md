@@ -4,6 +4,14 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 
 ![JARVIS chat screenshot](docs/screenshot.png)
 
+## Highlights
+
+- **Voice:** wake word, follow-up conversation and replies in English, Hindi or Hinglish
+- **Your own documents:** questions answered from your notes and PDFs with BM25 retrieval
+- **Live web answers** with the source named
+- **Everyday tools:** tasks, job application tracker, file search and email drafts
+- **Safety by design:** approved folders and sites only, confirmation before copying or moving files, and email is never sent for you
+
 > **Status: actively developed.** Chat, voice, live web search, file search, email drafts, memory, tasks, a code helper and all sidebar pages are built. A PowerPoint maker and WhatsApp message drafts are planned, not built yet.
 
 ## Screenshots
@@ -20,7 +28,8 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 
 ### Chat
 - Chat with Gemini through a FastAPI backend, so the API key never reaches the browser
-- Conversation memory: the last 20 messages of a chat are sent along with each new message
+- Conversation memory: the last 40 messages of a chat are sent along with each new message
+- Short answers for greetings and simple facts, detailed ones for "how", "why" and study or project questions
 - Conversations are saved in SQLite and survive a page refresh
 - Delete any conversation with the trash icon, or clear all chats from Settings
 - Press Enter to send, Shift+Enter for a new line
@@ -72,7 +81,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Your request and saved memories are sent to Gemini. Very long drafts are shown in the chat for you to paste
 
 ### Memory, tasks and actions
-- Memory across chats: `/remember <fact>` saves a fact, `/memories` lists them, `/forget <number>` deletes one. You can also say or type "remember that ..." (or "yaad rakho ..."). Saved facts are stored locally and sent to Gemini with your messages, so don't save sensitive details. 
+- Memory across chats: `/remember <fact>` saves a fact, `/memories` lists them, `/forget <number>` deletes one. You can also say or type "remember that ..." (or "yaad rakho ..."). You can save up to 100 facts of 500 characters each. Saved facts are stored locally and sent to Gemini with your messages, so don't save sensitive details. 
 - Memory suggestions: on the Memory page, "Suggest from this chat" proposes facts worth remembering. You approve or dismiss each one, so nothing is saved automatically. It sends your recent messages to Gemini, and its instructions tell it to skip private details such as passwords, keys and health or money information
 - Tasks awareness: ask "what are my tasks?" (or "mere tasks") and JARVIS answers from your saved task list, listing open tasks and the completed count. It is answered locally without calling the AI
 - Chat search: type `/search <word>` or "search my chats for <word>" to find that word in your saved chats. It lists matching chats with a short snippet, runs locally and does not call the AI
@@ -171,7 +180,12 @@ JARVIS/
 
 ## Getting started
 
-You need Python 3.12, Node.js and a free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+You need Git, Python 3.12, Node.js and a free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+
+```powershell
+git clone https://github.com/muditbillore-prog/JARVIS-.git
+cd JARVIS-
+```
 
 ### Backend
 
