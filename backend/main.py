@@ -24,6 +24,7 @@ from services.memory_suggestions import INSTRUCTIONS as SUGGEST_INSTRUCTIONS
 from services.memory_suggestions import build_prompt as build_suggestion_prompt
 from services.file_search import find_files_request
 from services.file_summary import SUMMARY_INSTRUCTIONS, summary_request
+from services.notes_rag import NOTES_INSTRUCTIONS, notes_request
 from services.email_draft import (
     EMAIL_INSTRUCTIONS,
     build_email_prompt,
@@ -210,6 +211,16 @@ async def answer(message: str, history: list[dict]) -> dict:
     found_message = find_files_request(text)
     if found_message:
         return local_reply(found_message, "action")
+
+    notes = notes_request(text)
+    if notes:
+        if "reply" in notes:
+            return local_reply(notes["reply"], "notes")
+        result = await generate_response(
+            notes["prompt"], None, None, instructions=NOTES_INSTRUCTIONS, max_tokens=1000
+        )
+        sources = ", ".join(notes["sources"])
+        return local_reply(f"{result['reply']}\n\nFrom your notes: {sources}", "notes")
 
     summary = summary_request(text)
     if summary:
