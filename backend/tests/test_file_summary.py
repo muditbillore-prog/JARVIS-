@@ -31,7 +31,7 @@ def test_general_topics_are_left_to_the_ai(folder):
 
 def test_private_and_unsupported_files_are_not_sent(folder):
     assert "private" in summary_request("summarise file password")["reply"]
-    assert "no .txt or .md" in summary_request("summarise file plan")["reply"]
+    assert "could not read" in summary_request("summarise file plan")["reply"]
 
 
 def test_two_matches_asks_which_one(folder):

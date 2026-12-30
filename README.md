@@ -54,6 +54,11 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Text PDFs up to 10 MB are read (first 100 pages). Scanned or photo PDFs are not
 - Matching is by words, so a question that uses different words from the note may miss it
 
+### Questions about your resume and PDFs
+- Ask "what skills are in my resume?" or "what is in the syllabus pdf?". The file is looked for in the notes folder and your approved folders, and the newest match is used
+- Email addresses and numbers of ten or more digits are hidden before the text is sent to Gemini. Names, addresses and other details are **not** hidden
+- `.pdf` files can be summarised too
+
 ### Email drafts
 - Say or type "write a mail to HR asking for an internship". Gemini writes it and JARVIS opens it in Gmail in your default browser
 - **JARVIS never sends email.** You check the draft, attach files and press Send yourself
@@ -87,7 +92,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
 
 ### Quality
-- 163 automated tests; the AI is faked in the tests, so they need no API key
+- 174 automated tests; the AI is faked in the tests, so they need no API key
 
 ## Architecture
 
@@ -123,6 +128,8 @@ JARVIS/
 |   |   +-- file_search.py      # Find files by name
 |   |   +-- file_summary.py     # Summarise text files
 |   |   +-- notes_rag.py        # Answer questions from your notes
+|   |   +-- doc_question.py     # Questions about your resume or a PDF
+|   |   +-- privacy.py          # Hide contact details
 |   |   +-- file_ops.py         # Copy or move files after confirmation
 |   +-- tests/                  # pytest tests
 |   +-- requirements.txt
