@@ -48,9 +48,10 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Needs a free Tavily key. The search words go to Tavily, and the results go to Gemini
 
 ### Ask your notes (RAG)
-- Put `.txt` or `.md` notes in a `JARVIS-Notes` folder in your user folder (or set `JARVIS_NOTES_DIR` in `backend/.env`)
+- Put `.txt`, `.md` or `.pdf` notes in a `JARVIS-Notes` folder in your user folder (or set `JARVIS_NOTES_DIR` in `backend/.env`)
 - Ask "ask my notes what is normalization", "what do my notes say about joins?" or "notes mein deadlock kya hai"
 - The best matching passages are found on your computer by keyword (BM25), and only those, up to four, are sent to Gemini. The answer names the files used
+- Text PDFs up to 10 MB are read (first 100 pages). Scanned or photo PDFs are not
 - Matching is by words, so a question that uses different words from the note may miss it
 
 ### Email drafts
@@ -86,7 +87,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
 
 ### Quality
-- 161 automated tests; the AI is faked in the tests, so they need no API key
+- 163 automated tests; the AI is faked in the tests, so they need no API key
 
 ## Architecture
 
@@ -217,7 +218,7 @@ python -m pytest -v
 Planned, not built yet:
 
 - A PowerPoint maker and WhatsApp message drafts
-- PDF and Word files, and meaning-based search for your notes
+- Word files, scanned PDFs, and meaning-based search for your notes
 - Read-only Google Calendar
 - A review-and-approve helper for Git pushes (it will never push on its own)
 

@@ -9,12 +9,17 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from pypdf import PdfReader
+
 from services.file_summary import ALLOWED_TYPES, BLOCKED_WORDS
 
 CHUNK_CHARS = 800
 TOP_CHUNKS = 4
 MAX_FILES = 200
 MAX_FILE_BYTES = 500_000
+MAX_PDF_BYTES = 10_000_000
+MAX_PDF_PAGES = 100
+NOTE_TYPES = ALLOWED_TYPES + (".pdf",)
 
 NOTES_INSTRUCTIONS = """
 You answer the user's question from passages of their own notes.
@@ -84,24 +89,38 @@ def split_chunks(text: str) -> list[str]:
     return chunks
 
 
+def read_note(path: Path) -> str:
+    """Return the text of a note, or "" if it cannot be read."""
+    is_pdf = path.suffix.lower() == ".pdf"
+    try:
+        # Very large files are skipped.
+        if path.stat().st_size > (MAX_PDF_BYTES if is_pdf else MAX_FILE_BYTES):
+            return ""
+        if not is_pdf:
+            return path.read_text(encoding="utf-8-sig", errors="replace")
+        pages = PdfReader(path).pages
+        return "\n\n".join(page.extract_text() or "" for page in pages[:MAX_PDF_PAGES])
+    except Exception:  # a damaged or locked PDF must not stop the other notes
+        return ""
+
+
 def load_chunks(folder: Path) -> list[tuple[str, str]]:
     """Return (file name, passage) pairs from the notes folder."""
     root = folder.resolve()
     chunks, files = [], 0
     for path in sorted(folder.rglob("*")):
         name = path.name.lower()
-        if not path.is_file() or path.suffix.lower() not in ALLOWED_TYPES:
+        if not path.is_file() or path.suffix.lower() not in NOTE_TYPES:
             continue
         if name.startswith(".") or any(word in name for word in BLOCKED_WORDS):
             continue
-        # Skip links that lead outside the notes folder, and very large files.
-        if not path.resolve().is_relative_to(root) or path.stat().st_size > MAX_FILE_BYTES:
+        # Skip links that lead outside the notes folder.
+        if not path.resolve().is_relative_to(root):
             continue
-        try:
-            text = path.read_text(encoding="utf-8-sig", errors="replace")
-        except OSError:
+        found = split_chunks(read_note(path))
+        if not found:
             continue
-        chunks += [(path.name, chunk) for chunk in split_chunks(text)]
+        chunks += [(path.name, chunk) for chunk in found]
         files += 1
         if files >= MAX_FILES:
             break
@@ -143,10 +162,11 @@ def notes_request(text: str) -> dict | None:
 
     folder = notes_folder()
     if not folder.is_dir():
-        return {"reply": f"I found no notes folder. Please create {folder} and put .txt or .md notes in it."}
+        return {"reply": f"I found no notes folder. Please create {folder} and put .txt, .md or .pdf notes in it."}
     chunks = load_chunks(folder)
     if not chunks:
-        return {"reply": f"There are no .txt or .md notes in {folder} yet."}
+        return {"reply": f"I found no readable .txt, .md or .pdf notes in {folder}. "
+                         "Scanned or photo PDFs have no text I can read."}
     best = best_chunks(question, chunks)
     if not best:
         return {"reply": f"I found nothing about '{question}' in your notes."}
