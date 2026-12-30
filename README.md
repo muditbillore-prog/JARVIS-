@@ -59,6 +59,13 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - Email addresses and numbers of ten or more digits are hidden before the text is sent to Gemini. Names, addresses and other details are **not** hidden
 - `.pdf` files can be summarised too
 
+### Job application tracker
+- "I applied to TCS for data analyst" saves an application with today's date
+- "update TCS to interview" changes its status: applied, test, interview, offer or rejected
+- "show my applications" or "which applications are pending" lists them
+- "delete application TCS" removes it
+- Applications are stored in the local database. These commands do not call the AI
+
 ### Email drafts
 - Say or type "write a mail to HR asking for an internship". Gemini writes it and JARVIS opens it in Gmail in your default browser
 - **JARVIS never sends email.** You check the draft, attach files and press Send yourself
@@ -92,7 +99,7 @@ A personal AI assistant with a web interface. It is built with React, FastAPI an
 - 3D black-and-white interface built with Three.js: a glowing core that reacts to listening and thinking, four orbiting shortcuts, and a camera that zooms in as you scroll
 
 ### Quality
-- 174 automated tests; the AI is faked in the tests, so they need no API key
+- 177 automated tests; the AI is faked in the tests, so they need no API key
 
 ## Architecture
 
@@ -130,6 +137,7 @@ JARVIS/
 |   |   +-- notes_rag.py        # Answer questions from your notes
 |   |   +-- doc_question.py     # Questions about your resume or a PDF
 |   |   +-- privacy.py          # Hide contact details
+|   |   +-- job_tracker.py      # Job application tracker
 |   |   +-- file_ops.py         # Copy or move files after confirmation
 |   +-- tests/                  # pytest tests
 |   +-- requirements.txt

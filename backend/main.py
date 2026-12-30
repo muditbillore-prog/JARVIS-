@@ -26,6 +26,7 @@ from services.file_search import find_files_request
 from services.file_summary import SUMMARY_INSTRUCTIONS, summary_request
 from services.notes_rag import NOTES_INSTRUCTIONS, notes_request
 from services.doc_question import DOC_INSTRUCTIONS, document_request
+from services.job_tracker import job_request
 from services.email_draft import (
     EMAIL_INSTRUCTIONS,
     build_email_prompt,
@@ -212,6 +213,10 @@ async def answer(message: str, history: list[dict]) -> dict:
     found_message = find_files_request(text)
     if found_message:
         return local_reply(found_message, "action")
+
+    job_message = job_request(text)
+    if job_message:
+        return local_reply(job_message, "jobs")
 
     notes = notes_request(text)
     if notes:
