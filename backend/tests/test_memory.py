@@ -55,7 +55,7 @@ def test_saved_memories_are_sent_to_the_ai(client, ai_calls):
 
 
 def test_too_long_memory_is_rejected(client):
-    reply = send(client, "/remember " + "x" * 201)
+    reply = send(client, "/remember " + "x" * 501)
 
     assert "too long" in reply
     assert database.list_memories() == []

@@ -128,8 +128,8 @@ async def remove_conversation(conversation_id: str):
     return Response(status_code=204)
 
 
-MAX_MEMORIES = 50
-MAX_MEMORY_LENGTH = 200
+MAX_MEMORIES = 100
+MAX_MEMORY_LENGTH = 500
 
 
 def local_reply(text: str, provider: str) -> dict:

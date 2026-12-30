@@ -113,7 +113,7 @@ export default function MemoryPage({ conversationId }: Props) {
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder="For example: my name is Mudit"
-          maxLength={200}
+          maxLength={500}
           style={{ ...control, flex: 1, padding: 10 }}
         />
         <button type="submit" style={{ ...control, padding: '10px 16px' }}>
