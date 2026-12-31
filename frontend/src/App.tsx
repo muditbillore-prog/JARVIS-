@@ -943,7 +943,7 @@ function App() {
                 <div className="assistant-composer-area">
                   {renderComposer('Message JARVIS...')}
                   <p className="composer-disclaimer">
-                    JARVIS v1 · Powered by Google Gemini. Do not share sensitive information.
+                    JARVIS v2.1 · Powered by Google Gemini. Do not share sensitive information.
                   </p>
                 </div>
               </div>

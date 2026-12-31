@@ -38,7 +38,7 @@ from services.memory_suggestions import parse_suggestions
 app = FastAPI(
     title="JARVIS API",
     description="Personal AI Assistant Backend",
-    version="1.0.0"
+    version="2.1.0"
 )
 
 # Create the database tables if they do not exist yet.
@@ -89,7 +89,7 @@ async def root():
     return {
         "message": "JARVIS backend is running!",
         "system": "JARVIS",
-        "version": "1.0.0"
+        "version": "2.1.0"
     }
 
 
